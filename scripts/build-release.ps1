@@ -11,10 +11,12 @@ Push-Location $RepoRoot
 
 try {
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        $Version = (& php -r "require 'vendor/autoload.php'; \$cfg = require 'config/app.php'; echo \$cfg['version'];").Trim()
-        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Version)) {
+        $configText = Get-Content (Join-Path $RepoRoot 'config\app.php') -Raw
+        $verMatch = [regex]::Match($configText, "'version'\s*=>\s*env\('APP_VERSION',\s*'([^']+)'\)")
+        if (-not $verMatch.Success) {
             throw 'Gagal membaca versi aplikasi dari config/app.php.'
         }
+        $Version = $verMatch.Groups[1].Value.Trim()
     }
 
     if (-not $SkipNpmBuild) {
