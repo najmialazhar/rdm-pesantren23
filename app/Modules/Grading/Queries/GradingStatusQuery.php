@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Students\Models\StudentEnrollment;
 
@@ -32,11 +33,11 @@ class GradingStatusQuery
             ];
         }
 
-        $classrooms = Classroom::query()
-            ->where('academic_period_id', $activePeriod->id)
-            ->orderBy('grade_level')
-            ->orderBy('name')
-            ->get();
+        $classrooms = EducationLevel::sortClassrooms(
+            Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->get(),
+        );
 
         $selectedClassroom = $classroomId !== null
             ? $classrooms->firstWhere('id', $classroomId)

@@ -2,8 +2,10 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Modules\Academic\Support\HomeroomUniquenessValidator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class TransitionAcademicYearRequest extends FormRequest
 {
@@ -28,6 +30,23 @@ class TransitionAcademicYearRequest extends FormRequest
             'retained_student_ids' => ['nullable', 'array'],
             'retained_student_ids.*' => ['integer', Rule::exists('students', 'id')],
             'copy_assignments' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $homerooms = $this->input('homerooms');
+                if (! is_array($homerooms)) {
+                    return;
+                }
+
+                HomeroomUniquenessValidator::validateMap($validator, $homerooms, collect());
+            },
         ];
     }
 

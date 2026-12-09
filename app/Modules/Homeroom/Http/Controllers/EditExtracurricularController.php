@@ -11,11 +11,11 @@ class EditExtracurricularController
 {
     public function __invoke(Extracurricular $extracurricular): View
     {
-        Gate::authorize('homeroom.extracurricular.manage');
+        Gate::authorize('academic.subjects.manage');
 
         return view('homeroom.extracurriculars-edit', [
             'extracurricular' => $extracurricular,
-            'teachers' => User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'teachers' => User::query()->assignableAsTeacher()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

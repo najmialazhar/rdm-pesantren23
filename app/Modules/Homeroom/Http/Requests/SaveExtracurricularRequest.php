@@ -11,7 +11,7 @@ class SaveExtracurricularRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('homeroom.extracurricular.manage') ?? false;
+        return $this->user()?->can('academic.subjects.manage') ?? false;
     }
 
     /**

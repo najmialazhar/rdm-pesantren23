@@ -12,19 +12,21 @@
 
                 <x-ui.input label="Nama Sekolah / Madrasah" name="name" :value="old('name')" placeholder="Contoh: MTs / SMP Harapan Bangsa" required autofocus />
 
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <x-ui.select label="Jenis Lembaga" name="school_type">
-                        <option value="mts" @selected(old('school_type', 'mts') === 'mts')>MTs / Pesantren</option>
-                        <option value="smp" @selected(old('school_type') === 'smp')>SMP / Sekolah</option>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <x-ui.select label="Jenjang Lembaga" name="school_type">
+                        @foreach (\App\Modules\Academic\Support\EducationLevel::options() as $slug => $label)
+                            <option value="{{ $slug }}" @selected(old('school_type', 'mts') === $slug)>{{ $label }}</option>
+                        @endforeach
                     </x-ui.select>
+                    <x-ui.input label="Nama Aplikasi Web (Opsional)" name="app_name" :value="old('app_name')" placeholder="Bawaan: Rapor Digital" />
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
                     <x-ui.input label="NPSN (Opsional)" name="npsn" :value="old('npsn')" placeholder="Contoh: 20212345" />
                     <x-ui.input label="NSM (Opsional)" name="nsm" :value="old('nsm')" placeholder="Contoh: 121232040001" />
                 </div>
 
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <x-ui.input label="Nama Aplikasi Web (Opsional)" name="app_name" :value="old('app_name')" placeholder="Bawaan: Rapor Digital" />
-                    <x-ui.input label="Alamat Singkat (Opsional)" name="address" :value="old('address')" placeholder="Jl. Pendidikan No. 1" />
-                </div>
+                <x-ui.input label="Alamat Singkat (Opsional)" name="address" :value="old('address')" placeholder="Jl. Pendidikan No. 1" />
 
                 <x-ui.input
                     label="Unggah Logo Lembaga (Opsional, PNG/JPG/WEBP maks 2 MB)"

@@ -6,6 +6,7 @@ use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Models\StudentMutation;
 use Illuminate\Support\Collection;
@@ -55,11 +56,13 @@ class TransitionAcademicYearAction
                 ],
             );
 
-            $sourceClassrooms = Classroom::query()
-                ->where('academic_period_id', $sourcePeriod->id)
-                ->orderBy('grade_level')
-                ->orderBy('name')
-                ->get();
+            $schoolType = EducationLevel::currentSlug();
+            $sourceClassrooms = EducationLevel::sortClassrooms(
+                Classroom::query()
+                    ->where('academic_period_id', $sourcePeriod->id)
+                    ->get(),
+                $schoolType,
+            );
 
             $defaultCurriculumId = Curriculum::ensureDefaultExists()->id;
             $newClassrooms = collect();
@@ -138,6 +141,8 @@ class TransitionAcademicYearAction
             ->with(['student', 'classroom'])
             ->get();
 
+        $schoolType = EducationLevel::currentSlug();
+        $graduationGrade = EducationLevel::graduationGrade($schoolType);
         $counts = ['promoted' => 0, 'retained' => 0, 'graduated' => 0];
 
         foreach ($enrollments as $enrollment) {
@@ -150,7 +155,7 @@ class TransitionAcademicYearAction
             $isRetained = in_array($student->id, $retainedIds, true);
             $sourceGrade = $sourceClassroom->grade_level;
 
-            if ($sourceGrade === 'IX' && ! $isRetained) {
+            if ($sourceGrade === $graduationGrade && ! $isRetained) {
                 $student->update(['status' => 'graduated']);
                 StudentMutation::query()->create([
                     'student_id' => $student->id,
@@ -165,11 +170,9 @@ class TransitionAcademicYearAction
                 continue;
             }
 
-            $targetGrade = $isRetained ? $sourceGrade : match ($sourceGrade) {
-                'VII' => 'VIII',
-                'VIII' => 'IX',
-                default => null,
-            };
+            $targetGrade = $isRetained
+                ? $sourceGrade
+                : EducationLevel::nextGrade($sourceGrade, $schoolType);
             $suffix = trim(str_starts_with($sourceClassroom->name, $sourceGrade.' ')
                 ? substr($sourceClassroom->name, strlen($sourceGrade.' '))
                 : $sourceClassroom->name);

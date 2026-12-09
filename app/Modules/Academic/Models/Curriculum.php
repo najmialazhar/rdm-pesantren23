@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Models;
 
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,15 +45,11 @@ class Curriculum extends Model
      */
     public static function resolveCohortDefaultId(Classroom $classroom, Collection $sourceClassrooms, int $defaultCurriculumId): int
     {
-        if ($classroom->grade_level === 'VII') {
+        if ($classroom->grade_level === EducationLevel::entryGrade()) {
             return $defaultCurriculumId;
         }
 
-        $previousGrade = match ($classroom->grade_level) {
-            'VIII' => 'VII',
-            'IX' => 'VIII',
-            default => null,
-        };
+        $previousGrade = EducationLevel::previousGrade((string) $classroom->grade_level);
 
         if ($previousGrade === null) {
             return (int) ($classroom->curriculum_id ?: $defaultCurriculumId);

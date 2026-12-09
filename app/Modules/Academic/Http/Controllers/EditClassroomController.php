@@ -17,10 +17,18 @@ class EditClassroomController
         $classroom->loadMissing(['curriculum', 'homeroomTeacher', 'period'])
             ->loadCount(['teachingAssignments', 'enrollments']);
 
+        $otherHomeroomNamesByTeacherId = Classroom::query()
+            ->where('academic_period_id', $classroom->academic_period_id)
+            ->where('id', '!=', $classroom->id)
+            ->whereNotNull('homeroom_teacher_id')
+            ->pluck('name', 'homeroom_teacher_id')
+            ->all();
+
         return view('academic.classrooms-edit', [
             'classroom' => $classroom,
             'curriculums' => Curriculum::query()->orderByDesc('is_default')->orderBy('id')->get(),
             'teachers' => User::query()->assignableAsTeacher()->orderBy('name')->get(['id', 'name', 'nuptk']),
+            'otherHomeroomNamesByTeacherId' => $otherHomeroomNamesByTeacherId,
         ]);
     }
 }

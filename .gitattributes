@@ -7,5 +7,13 @@
 *.php diff=php
 
 /.github export-ignore
+/.agents export-ignore
+/data export-ignore
+/docs export-ignore
+/scripts export-ignore
+/tests export-ignore
+AGENTS.md export-ignore
 CHANGELOG.md export-ignore
+CLAUDE.md export-ignore
+playwright.config.js export-ignore
 .styleci.yml export-ignore

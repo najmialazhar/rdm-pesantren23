@@ -298,9 +298,10 @@
                         </x-ui.select>
                     </div>
                     <x-ui.input label="Nama Mata Pelajaran" name="name" :value="old('name')" placeholder="Contoh: Tafsir" required />
+                    @php($activeGradeLevels = \App\Modules\Academic\Support\EducationLevel::currentGrades())
                     @include('academic.partials.subject-grade-kkm-fields', [
-                        'initialLevels' => ['VII', 'VIII', 'IX'],
-                        'kkmMap' => ['VII' => 75, 'VIII' => 75, 'IX' => 75],
+                        'initialLevels' => $activeGradeLevels,
+                        'kkmMap' => array_fill_keys($activeGradeLevels, 75),
                     ])
 
                     <div class="flex justify-end gap-2 border-t border-base-300 pt-3">

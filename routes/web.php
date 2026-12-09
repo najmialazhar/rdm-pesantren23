@@ -408,19 +408,19 @@ Route::middleware('auth')->group(function (): void {
 
     // Rapor
     Route::get('/rapor/ekstrakurikuler', ShowExtracurricularsController::class)
-        ->middleware('can:homeroom.extracurricular.manage')
+        ->middleware('can:academic.subjects.manage')
         ->name('homeroom.extracurriculars');
     Route::post('/rapor/ekstrakurikuler', StoreExtracurricularController::class)
-        ->middleware('can:homeroom.extracurricular.manage')
+        ->middleware('can:academic.subjects.manage')
         ->name('homeroom.extracurriculars.store');
     Route::get('/rapor/ekstrakurikuler/{extracurricular}/edit', EditExtracurricularController::class)
-        ->middleware('can:homeroom.extracurricular.manage')
+        ->middleware('can:academic.subjects.manage')
         ->name('homeroom.extracurriculars.edit');
     Route::put('/rapor/ekstrakurikuler/{extracurricular}', UpdateExtracurricularController::class)
-        ->middleware('can:homeroom.extracurricular.manage')
+        ->middleware('can:academic.subjects.manage')
         ->name('homeroom.extracurriculars.update');
     Route::delete('/rapor/ekstrakurikuler/{extracurricular}', DeleteExtracurricularController::class)
-        ->middleware('can:homeroom.extracurricular.manage')
+        ->middleware('can:academic.subjects.manage')
         ->name('homeroom.extracurriculars.destroy');
     Route::get('/rapor/pengaturan-cetak', ShowReportSettingsController::class)
         ->middleware('can:academic.settings.manage')

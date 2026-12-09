@@ -2,6 +2,7 @@
 
 namespace App\Modules\AccessControl\Http\Requests;
 
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\AccessControl\Support\InitialSetupState;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ class CompleteInitialSetupRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:150'],
-            'school_type' => ['nullable', Rule::in(['mts', 'smp'])],
+            'school_type' => ['nullable', Rule::in(EducationLevel::slugs())],
             'npsn' => ['nullable', 'string', 'max:30'],
             'nsm' => ['nullable', 'string', 'max:30'],
             'app_name' => ['nullable', 'string', 'max:100'],

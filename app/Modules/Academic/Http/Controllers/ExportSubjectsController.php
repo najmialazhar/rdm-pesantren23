@@ -28,7 +28,7 @@ class ExportSubjectsController
             filename: "Export-Data-Mapel-{$safeCode}.xlsx",
             title: "EXPORT DATA MATA PELAJARAN ({$curriculum->name}) — {$schoolTitle}",
             subtitle: 'Struktur kolom sama dengan Template Import Excel. Dapat diedit lalu diimpor ulang melalui menu Import Excel.',
-            headers: DownloadSubjectTemplateController::HEADERS,
+            headers: DownloadSubjectTemplateController::headers(),
             rows: $rows,
             emptyBorderedRows: 0,
             textColumns: DownloadSubjectTemplateController::TEXT_COLUMNS,

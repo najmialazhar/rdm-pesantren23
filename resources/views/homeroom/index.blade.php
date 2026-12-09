@@ -43,7 +43,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if ($assignment->status === 'submitted' && $canUnlock)
+                                    @if ($assignment->status === 'submitted' && auth()->user()?->can('unlock', $assignment))
                                         <form method="POST" action="{{ route('grading.unlock', $assignment) }}">
                                             @csrf
                                             <x-ui.button type="submit" variant="ghost" size="xs">Buka Kunci</x-ui.button>

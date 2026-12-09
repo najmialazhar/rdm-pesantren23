@@ -7,6 +7,7 @@ use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Students\Models\StudentEnrollment;
 
 class CarryForwardPeriodStructureAction
@@ -22,11 +23,11 @@ class CarryForwardPeriodStructureAction
 
         $validUserIds = $this->existingUserIdsMap();
 
-        $sourceClassrooms = Classroom::query()
-            ->where('academic_period_id', $sourcePeriod->id)
-            ->orderBy('grade_level')
-            ->orderBy('name')
-            ->get();
+        $sourceClassrooms = EducationLevel::sortClassrooms(
+            Classroom::query()
+                ->where('academic_period_id', $sourcePeriod->id)
+                ->get(),
+        );
 
         foreach ($sourceClassrooms as $sourceClassroom) {
             $targetClassroom = Classroom::query()->firstOrCreate(

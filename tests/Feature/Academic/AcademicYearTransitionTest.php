@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\Curriculum;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
@@ -11,6 +13,7 @@ use App\Modules\Homeroom\Models\StudentHomeroomNote;
 use App\Modules\Students\Models\Student;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Models\StudentMutation;
+use Database\Seeders\CleanSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -350,4 +353,123 @@ it('mengunci buka TA baru saat masih semester ganjil, mewajibkan konfirmasi keti
         ->assertSee('DINA SEMBILAN');
 
     expect(AcademicPeriod::active()?->academic_year)->toBe('2026/2027');
+});
+
+it('memproses kenaikan kelas, tinggal kelas, pewarisan kurikulum, dan kelulusan dinamis untuk jenjang SD dan SMA', function () {
+    $this->seed(CleanSetupSeeder::class);
+    $admin = User::query()->where('email', User::SUPERADMIN_EMAIL)->firstOrFail();
+
+    $school = SchoolProfile::query()->create(array_merge(
+        SchoolProfile::defaultPrintSettings('sd'),
+        ['name' => 'SD Contoh Merdeka', 'school_type' => 'sd', 'setup_completed_at' => now()],
+    ));
+
+    $kurikulumDefault = Curriculum::ensureDefaultExists();
+    $kurikulumK13 = Curriculum::query()->create([
+        'code' => 'K13',
+        'name' => 'Kurikulum 2013',
+        'is_default' => false,
+    ]);
+
+    $genapSd = AcademicPeriod::query()->create([
+        'academic_year' => '2025/2026',
+        'semester' => 'genap',
+        'is_active' => true,
+    ]);
+    AcademicPeriod::query()->create([
+        'academic_year' => '2026/2027',
+        'semester' => 'ganjil',
+        'is_active' => false,
+    ]);
+
+    $c1a = Classroom::query()->create(['academic_period_id' => $genapSd->id, 'curriculum_id' => $kurikulumK13->id, 'grade_level' => 'I', 'name' => 'I A']);
+    $c5a = Classroom::query()->create(['academic_period_id' => $genapSd->id, 'curriculum_id' => $kurikulumK13->id, 'grade_level' => 'V', 'name' => 'V A']);
+    $c6a = Classroom::query()->create(['academic_period_id' => $genapSd->id, 'curriculum_id' => $kurikulumDefault->id, 'grade_level' => 'VI', 'name' => 'VI A']);
+
+    $s1 = Student::query()->create(['nis' => '30101', 'name' => 'Siswa Satu', 'gender' => 'L', 'status' => 'active']);
+    $s5 = Student::query()->create(['nis' => '30501', 'name' => 'Siswa Lima', 'gender' => 'P', 'status' => 'active']);
+    $s6 = Student::query()->create(['nis' => '30601', 'name' => 'Siswa Enam Lulus', 'gender' => 'P', 'status' => 'active']);
+    $s6Retained = Student::query()->create(['nis' => '30602', 'name' => 'Siswa Enam Mengulang', 'gender' => 'L', 'status' => 'active']);
+
+    StudentEnrollment::query()->create(['academic_period_id' => $genapSd->id, 'classroom_id' => $c1a->id, 'student_id' => $s1->id, 'is_active' => true]);
+    StudentEnrollment::query()->create(['academic_period_id' => $genapSd->id, 'classroom_id' => $c5a->id, 'student_id' => $s5->id, 'is_active' => true]);
+    StudentEnrollment::query()->create(['academic_period_id' => $genapSd->id, 'classroom_id' => $c6a->id, 'student_id' => $s6->id, 'is_active' => true]);
+    StudentEnrollment::query()->create(['academic_period_id' => $genapSd->id, 'classroom_id' => $c6a->id, 'student_id' => $s6Retained->id, 'is_active' => true]);
+
+    // Preview tab tahun-pelajaran menampilkan label naik/lulus jenjang SD (bukan IX)
+    $this->actingAs($admin)
+        ->get(route('academic.index', ['tab' => 'tahun-pelajaran']))
+        ->assertOk()
+        ->assertSee('Naik ke II')
+        ->assertSee('Naik ke VI')
+        ->assertSee('Lulus ke Alumni');
+
+    // Pewarisan kurikulum: I -> default, VI -> warisi dari V (K13)
+    $sourceClassrooms = collect([$c1a, $c5a, $c6a]);
+    expect(Curriculum::resolveCohortDefaultId($c1a, $sourceClassrooms, $kurikulumDefault->id))->toBe($kurikulumDefault->id)
+        ->and(Curriculum::resolveCohortDefaultId($c6a, $sourceClassrooms, $kurikulumDefault->id))->toBe($kurikulumK13->id);
+
+    $c2a = Classroom::query()->create(['academic_period_id' => $genapSd->id, 'curriculum_id' => $kurikulumDefault->id, 'grade_level' => 'II', 'name' => 'II A']);
+
+    $this->actingAs($admin)
+        ->post(route('academic.periods.transition'), [
+            'academic_year' => '2026/2027',
+            'confirm_academic_year' => '2026/2027',
+            'semester' => 'ganjil',
+            'retained_student_ids' => [$s6Retained->id],
+        ])
+        ->assertRedirect(route('academic.index'));
+
+    $newPeriod = AcademicPeriod::active();
+    $new2a = Classroom::query()->where('academic_period_id', $newPeriod->id)->where('name', 'II A')->firstOrFail();
+    $new6a = Classroom::query()->where('academic_period_id', $newPeriod->id)->where('name', 'VI A')->firstOrFail();
+
+    expect(StudentEnrollment::query()->where('academic_period_id', $newPeriod->id)->where('student_id', $s1->id)->value('classroom_id'))->toBe($new2a->id)
+        ->and(StudentEnrollment::query()->where('academic_period_id', $newPeriod->id)->where('student_id', $s5->id)->value('classroom_id'))->toBe($new6a->id)
+        ->and($s6->fresh()->status)->toBe('graduated')
+        ->and(StudentMutation::query()->where('student_id', $s6->id)->where('category', 'graduated')->exists())->toBeTrue()
+        ->and($s6Retained->fresh()->status)->toBe('active')
+        ->and(StudentEnrollment::query()->where('academic_period_id', $newPeriod->id)->where('student_id', $s6Retained->id)->value('classroom_id'))->toBe($new6a->id);
+});
+
+it('meluluskan kelas XII dan menaikkan kelas X-XI pada jenjang SMA', function () {
+    $this->seed(CleanSetupSeeder::class);
+    $admin = User::query()->where('email', User::SUPERADMIN_EMAIL)->firstOrFail();
+
+    SchoolProfile::query()->create(array_merge(
+        SchoolProfile::defaultPrintSettings('sma'),
+        ['name' => 'SMA Contoh Bangsa', 'school_type' => 'sma', 'setup_completed_at' => now()],
+    ));
+    $kurikulum = Curriculum::ensureDefaultExists();
+
+    $genap = AcademicPeriod::query()->create(['academic_year' => '2025/2026', 'semester' => 'genap', 'is_active' => true]);
+    AcademicPeriod::query()->create(['academic_year' => '2026/2027', 'semester' => 'ganjil', 'is_active' => false]);
+
+    $c10 = Classroom::query()->create(['academic_period_id' => $genap->id, 'curriculum_id' => $kurikulum->id, 'grade_level' => 'X', 'name' => 'X A']);
+    $c11 = Classroom::query()->create(['academic_period_id' => $genap->id, 'curriculum_id' => $kurikulum->id, 'grade_level' => 'XI', 'name' => 'XI A']);
+    $c12 = Classroom::query()->create(['academic_period_id' => $genap->id, 'curriculum_id' => $kurikulum->id, 'grade_level' => 'XII', 'name' => 'XII A']);
+
+    $s10 = Student::query()->create(['nis' => '40101', 'name' => 'Siswa Sepuluh', 'gender' => 'L', 'status' => 'active']);
+    $s11 = Student::query()->create(['nis' => '40111', 'name' => 'Siswa Sebelas', 'gender' => 'P', 'status' => 'active']);
+    $s12 = Student::query()->create(['nis' => '40121', 'name' => 'Siswa Duabelas', 'gender' => 'P', 'status' => 'active']);
+
+    StudentEnrollment::query()->create(['academic_period_id' => $genap->id, 'classroom_id' => $c10->id, 'student_id' => $s10->id, 'is_active' => true]);
+    StudentEnrollment::query()->create(['academic_period_id' => $genap->id, 'classroom_id' => $c11->id, 'student_id' => $s11->id, 'is_active' => true]);
+    StudentEnrollment::query()->create(['academic_period_id' => $genap->id, 'classroom_id' => $c12->id, 'student_id' => $s12->id, 'is_active' => true]);
+
+    $this->actingAs($admin)
+        ->post(route('academic.periods.transition'), [
+            'academic_year' => '2026/2027',
+            'confirm_academic_year' => '2026/2027',
+            'semester' => 'ganjil',
+        ])
+        ->assertRedirect(route('academic.index'));
+
+    $newPeriod = AcademicPeriod::active();
+    $new11 = Classroom::query()->where('academic_period_id', $newPeriod->id)->where('name', 'XI A')->firstOrFail();
+    $new12 = Classroom::query()->where('academic_period_id', $newPeriod->id)->where('name', 'XII A')->firstOrFail();
+
+    expect(StudentEnrollment::query()->where('academic_period_id', $newPeriod->id)->where('student_id', $s10->id)->value('classroom_id'))->toBe($new11->id)
+        ->and(StudentEnrollment::query()->where('academic_period_id', $newPeriod->id)->where('student_id', $s11->id)->value('classroom_id'))->toBe($new12->id)
+        ->and($s12->fresh()->status)->toBe('graduated');
 });

@@ -46,9 +46,10 @@
                     </div>
 
                     <div class="grid gap-3 md:grid-cols-4">
-                        <x-ui.select label="Jenis Lembaga (Kelas VII–IX)" name="school_type">
-                            <option value="mts" @selected(old('school_type', $school->school_type ?? 'mts') === 'mts')>MTs / Pesantren</option>
-                            <option value="smp" @selected(old('school_type', $school->school_type ?? 'mts') === 'smp')>SMP / Sekolah</option>
+                        <x-ui.select label="Jenjang Lembaga" name="school_type">
+                            @foreach (\App\Modules\Academic\Support\EducationLevel::options($school->school_type ?? 'mts') as $slug => $label)
+                                <option value="{{ $slug }}" @selected(old('school_type', $school->school_type ?? 'mts') === $slug)>{{ $label }}</option>
+                            @endforeach
                         </x-ui.select>
                         <x-ui.input label="Sebutan Lembaga" name="institution_label" :value="old('institution_label', $school->resolvedInstitutionLabel())" placeholder="Madrasah atau Sekolah" />
                         <x-ui.input label="Sebutan Peserta Didik" name="student_label" :value="old('student_label', $school->resolvedStudentLabel())" placeholder="Santri atau Siswa" />

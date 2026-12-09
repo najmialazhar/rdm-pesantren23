@@ -8,6 +8,7 @@ use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Homeroom\Actions\SaveExtracurricularAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class RestoreBackupAction
@@ -66,8 +67,10 @@ class RestoreBackupAction
             ]);
         }
 
+        $userDirectory = is_array($decoded['user_directory'] ?? null) ? $decoded['user_directory'] : [];
         $tablesData = $this->sanitizeMissingUserReferences(
             $this->normalizeLegacySubjectTables($decoded['tables']),
+            $userDirectory,
         );
 
         Schema::withoutForeignKeyConstraints(function () use ($tablesData): void {
@@ -156,14 +159,42 @@ class RestoreBackupAction
     }
 
     /**
-     * Netralkan referensi user yang tidak ada di DB tujuan agar restore lintas perangkat tetap valid.
+     * Petakan ulang referensi guru (via NUPTK/email) atau netralkan jika tidak ditemukan di DB tujuan.
      *
      * @param  array<string, mixed>  $tablesData
+     * @param  list<array{id?: int|string, email?: ?string, nuptk?: ?string}>  $userDirectory
      * @return array<string, mixed>
      */
-    private function sanitizeMissingUserReferences(array $tablesData): array
+    private function sanitizeMissingUserReferences(array $tablesData, array $userDirectory = []): array
     {
-        $validUserIds = array_flip(User::query()->pluck('id')->map(static fn ($id): int => (int) $id)->all());
+        $validUserIds = [];
+        $userIdByNuptk = [];
+        $userIdByEmail = [];
+
+        foreach (User::query()->get(['id', 'email', 'nuptk']) as $user) {
+            $uid = (int) $user->id;
+            $validUserIds[$uid] = true;
+
+            $nuptk = trim((string) ($user->nuptk ?? ''));
+            if ($nuptk !== '') {
+                $userIdByNuptk[$nuptk] = $uid;
+            }
+
+            $email = Str::lower(trim((string) ($user->email ?? '')));
+            if ($email !== '') {
+                $userIdByEmail[$email] = $uid;
+            }
+        }
+
+        $directoryByOldId = [];
+        foreach ($userDirectory as $entry) {
+            if (is_array($entry) && isset($entry['id'])) {
+                $directoryByOldId[(int) $entry['id']] = [
+                    'nuptk' => trim((string) ($entry['nuptk'] ?? '')),
+                    'email' => Str::lower(trim((string) ($entry['email'] ?? ''))),
+                ];
+            }
+        }
 
         foreach (self::USER_FK_COLUMNS as $table => $column) {
             if (! is_array($tablesData[$table] ?? null)) {
@@ -171,7 +202,18 @@ class RestoreBackupAction
             }
 
             foreach ($tablesData[$table] as $index => $row) {
-                if (is_array($row) && isset($row[$column]) && ! isset($validUserIds[(int) $row[$column]])) {
+                if (! is_array($row) || ! isset($row[$column]) || $row[$column] === null || $row[$column] === '') {
+                    continue;
+                }
+
+                $oldId = (int) $row[$column];
+                if (isset($directoryByOldId[$oldId])) {
+                    $identity = $directoryByOldId[$oldId];
+                    $resolvedId = ($identity['nuptk'] !== '' ? ($userIdByNuptk[$identity['nuptk']] ?? null) : null)
+                        ?? ($identity['email'] !== '' ? ($userIdByEmail[$identity['email']] ?? null) : null);
+
+                    $tablesData[$table][$index][$column] = $resolvedId;
+                } elseif (! isset($validUserIds[$oldId])) {
                     $tablesData[$table][$index][$column] = null;
                 }
             }

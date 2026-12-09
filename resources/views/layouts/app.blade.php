@@ -208,7 +208,7 @@
                             </li>
                         @endcan
 
-                        @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('homeroom.extracurricular.manage') || auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('homeroom.progress.view'))
+                        @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('academic.subjects.manage') || auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('homeroom.progress.view'))
                             <li>
                                 <details @if (request()->routeIs('homeroom.extracurriculars', 'report-cards.*', 'grading.status')) open @endif>
                                     <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
@@ -216,7 +216,7 @@
                                         <span>Rapor</span>
                                     </summary>
                                     <ul class="ml-3 border-l border-base-300 pl-2">
-                                        @can('homeroom.extracurricular.manage')
+                                        @can('academic.subjects.manage')
                                             <li><a href="{{ route('homeroom.extracurriculars') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.extracurriculars') ? 'rdm-nav-active' : '' }}">Ekstrakurikuler</a></li>
                                         @endcan
                                         @can('academic.settings.manage')

@@ -6,6 +6,7 @@ use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\AccessControl\Actions\CreateBackupAction;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\AccessControl\Notifications\ResetPasswordNotification;
+use Database\Seeders\CleanSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
@@ -124,4 +125,45 @@ it('menerapkan branding white-label global ke halaman login, sidebar, profil, pe
         ->assertSee('Sistem Pengolahan Rapor SMPIT Al-Falah')
         ->assertSee('Hubungi Operator TU Al-Falah di 0812-0000-1111 untuk reset kata sandi.')
         ->assertSee($school->app_logo_path);
+});
+
+it('menolak perubahan jenjang lembaga yang tidak kompatibel saat sudah ada rombel atau mapel, namun mengizinkan jenjang setingkat', function () {
+    $this->seed();
+    $admin = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->from(route('academic.school'))
+        ->put(route('academic.school.update'), [
+            'name' => 'SD Contoh Salah Jenjang',
+            'school_type' => 'sd',
+        ])
+        ->assertRedirect(route('academic.school'))
+        ->assertSessionHasErrors('school_type');
+
+    expect(SchoolProfile::current()->fresh()->school_type)->toBe('mts');
+
+    $this->actingAs($admin)
+        ->put(route('academic.school.update'), [
+            'name' => 'SMP Contoh Setingkat',
+            'school_type' => 'smp',
+        ])
+        ->assertRedirect(route('academic.school'))
+        ->assertSessionHasNoErrors();
+
+    expect(SchoolProfile::current()->fresh()->school_type)->toBe('smp');
+});
+
+it('mengizinkan perubahan jenjang lembaga ke SD atau MA ketika database belum memiliki rombel atau mapel', function () {
+    $this->seed(CleanSetupSeeder::class);
+    $admin = User::query()->where('email', User::SUPERADMIN_EMAIL)->firstOrFail();
+
+    $this->actingAs($admin)
+        ->put(route('academic.school.update'), [
+            'name' => 'MA Contoh Bersih',
+            'school_type' => 'ma',
+        ])
+        ->assertRedirect(route('academic.school'))
+        ->assertSessionHasNoErrors();
+
+    expect(SchoolProfile::current()->fresh()->school_type)->toBe('ma');
 });

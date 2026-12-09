@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Homeroom\Models\Extracurricular;
 use App\Modules\Homeroom\Models\StudentAchievement;
@@ -63,12 +64,12 @@ class HomeroomQuery
             ];
         }
 
-        $classrooms = Classroom::query()
-            ->where('academic_period_id', $activePeriod->id)
-            ->with('homeroomTeacher:id,name')
-            ->orderBy('grade_level')
-            ->orderBy('name')
-            ->get();
+        $classrooms = EducationLevel::sortClassrooms(
+            Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->with('homeroomTeacher:id,name')
+                ->get(),
+        );
 
         $myClassrooms = $user !== null
             ? $classrooms->where('homeroom_teacher_id', $user->id)->values()

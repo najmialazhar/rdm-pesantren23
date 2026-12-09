@@ -1,4 +1,5 @@
 <x-layouts::app title="Kelas / Rombel">
+    @php($assignedHomeroomsByTeacher = $classrooms->whereNotNull('homeroom_teacher_id')->keyBy('homeroom_teacher_id'))
     <div class="space-y-4">
         <x-ui.card title="Daftar Rombongan Belajar & Wali Kelas" subtitle="Pilih kurikulum dan wali kelas langsung pada kolom dropdown lalu klik simpan" icon="domain">
             <x-slot:actions>
@@ -38,10 +39,26 @@
                                 </td>
                                 <td>{{ $classroom->enrollments_count }} santri</td>
                                 <td class="w-72">
-                                    <x-ui.select name="homerooms[{{ $classroom->id }}]" size="xs" placeholder="Belum ditentukan">
+                                    @php($selectedTeacherId = old('homerooms.' . $classroom->id, $classroom->homeroom_teacher_id))
+                                    <x-ui.select
+                                        name="homerooms[{{ $classroom->id }}]"
+                                        size="xs"
+                                        placeholder="Belum ditentukan"
+                                        data-homeroom-select
+                                        data-homeroom-group="classrooms"
+                                        data-classroom-id="{{ $classroom->id }}"
+                                        data-classroom-name="{{ $classroom->name }}"
+                                    >
                                         @foreach ($teachers as $teacher)
-                                            <option value="{{ $teacher->id }}" @selected((int) $classroom->homeroom_teacher_id === $teacher->id)>
-                                                {{ $teacher->name }}
+                                            @php($assignedRoom = $assignedHomeroomsByTeacher->get($teacher->id))
+                                            @php($isAssignedElsewhere = $assignedRoom !== null && $assignedRoom->id !== $classroom->id)
+                                            <option
+                                                value="{{ $teacher->id }}"
+                                                data-teacher-name="{{ $teacher->name }}"
+                                                @selected((string) $selectedTeacherId === (string) $teacher->id)
+                                                @disabled($isAssignedElsewhere)
+                                            >
+                                                {{ $isAssignedElsewhere ? $teacher->name . ' (Wali ' . $assignedRoom->name . ')' : $teacher->name }}
                                             </option>
                                         @endforeach
                                     </x-ui.select>
@@ -99,12 +116,13 @@
             <form method="POST" action="{{ route('academic.classrooms.store') }}" class="space-y-3">
                 @csrf
                 <div class="grid gap-3 sm:grid-cols-2">
+                    @php($gradeLevels = \App\Modules\Academic\Support\EducationLevel::currentGrades())
                     <x-ui.select label="Tingkat" name="grade_level" required>
-                        <option value="VII" @selected(old('grade_level') === 'VII')>Kelas VII</option>
-                        <option value="VIII" @selected(old('grade_level') === 'VIII')>Kelas VIII</option>
-                        <option value="IX" @selected(old('grade_level') === 'IX')>Kelas IX</option>
+                        @foreach ($gradeLevels as $gradeOption)
+                            <option value="{{ $gradeOption }}" @selected(old('grade_level') === $gradeOption)>Kelas {{ $gradeOption }}</option>
+                        @endforeach
                     </x-ui.select>
-                    <x-ui.input label="Nama Rombel" name="name" :value="old('name')" placeholder="Contoh: VII B" required />
+                    <x-ui.input label="Nama Rombel" name="name" :value="old('name')" :placeholder="'Contoh: ' . ($gradeLevels[0] ?? 'VII') . ' B'" required />
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <x-ui.select label="Kurikulum" name="curriculum_id" required>
@@ -116,7 +134,14 @@
                     </x-ui.select>
                     <x-ui.select label="Wali Kelas" name="homeroom_teacher_id" placeholder="Pilih wali kelas">
                         @foreach ($teachers as $teacher)
-                            <option value="{{ $teacher->id }}" @selected((int) old('homeroom_teacher_id') === $teacher->id)>{{ $teacher->name }}</option>
+                            @php($assignedRoom = $assignedHomeroomsByTeacher->get($teacher->id))
+                            <option
+                                value="{{ $teacher->id }}"
+                                @selected((int) old('homeroom_teacher_id') === $teacher->id)
+                                @disabled($assignedRoom !== null)
+                            >
+                                {{ $assignedRoom !== null ? $teacher->name . ' (Wali ' . $assignedRoom->name . ')' : $teacher->name }}
+                            </option>
                         @endforeach
                     </x-ui.select>
                 </div>
@@ -128,4 +153,6 @@
             </form>
         </x-ui.modal>
     </div>
+
+    @include('academic.partials.homeroom-unique-select-script')
 </x-layouts::app>

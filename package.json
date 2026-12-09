@@ -6,9 +6,13 @@
         "build": "vite build",
         "dev": "vite",
         "e2e": "node scripts/e2e/run-full-e2e.mjs",
-        "e2e:reset-main": "node scripts/e2e/run-full-e2e.mjs --reset-main-db"
+        "e2e:reset-main": "node scripts/e2e/run-full-e2e.mjs --reset-main-db",
+        "test:ui": "playwright test --project=chromium",
+        "test:ui:headed": "playwright test --project=chromium --headed",
+        "test:ui:report": "playwright show-report"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
         "daisyui": "^5.8.2",

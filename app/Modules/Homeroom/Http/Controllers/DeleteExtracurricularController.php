@@ -13,7 +13,7 @@ class DeleteExtracurricularController
         Extracurricular $extracurricular,
         DeleteExtracurricularAction $action,
     ): RedirectResponse {
-        Gate::authorize('homeroom.extracurricular.manage');
+        Gate::authorize('academic.subjects.manage');
 
         $name = $extracurricular->name;
         $action->execute($extracurricular);

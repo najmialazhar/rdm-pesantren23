@@ -143,12 +143,14 @@ export async function runPhase04GradingAndHomeroom(e2e, state) {
                 e2e.page.locator('header button:has-text("Mode Admin")').click(),
             ]);
             await e2e.goto('/rapor/status-nilai');
-            const viiBOpt = await e2e.page.locator('select[name="kelas"] option', { hasText: 'VII-B' }).getAttribute('value');
-            await e2e.page.locator('select[name="kelas"]').selectOption(viiBOpt);
-            await Promise.all([
-                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
-                e2e.page.locator('button[type="submit"]:has-text("Tampilkan")').click(),
-            ]);
+            const selectKelas = e2e.page.locator('select[name="kelas"]');
+            const viiBOpt = await selectKelas.locator('option', { hasText: 'VII-B' }).getAttribute('value');
+            if (viiBOpt && (await selectKelas.inputValue()) !== viiBOpt) {
+                await Promise.all([
+                    e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                    selectKelas.selectOption(viiBOpt),
+                ]);
+            }
             const fqhStatusRow = e2e.page.locator('tr', { hasText: 'Fikih Ibadah' }).first();
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),

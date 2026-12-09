@@ -80,18 +80,23 @@ it('menghapus ekstrakurikuler kosong dan menolak hapus jika sudah ada peserta sa
     expect(Extracurricular::query()->find($ekskulTerpakai->id))->not->toBeNull();
 });
 
-it('menampilkan halaman ekstrakurikuler dan wali kelas untuk guru walas tanpa error kolom kkm', function () {
+it('menampilkan halaman ekstrakurikuler untuk proktor dan halaman wali kelas tanpa error kolom kkm', function () {
     $this->seed();
 
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
     $guruWalas = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
 
     DB::flushQueryLog();
     DB::enableQueryLog();
 
-    $this->actingAs($guruWalas)
+    $this->actingAs($proktor)
         ->get(route('homeroom.extracurriculars'))
         ->assertOk()
         ->assertSee('Master Kegiatan Ekstrakurikuler');
+
+    $this->actingAs($guruWalas)
+        ->get(route('homeroom.extracurriculars'))
+        ->assertForbidden();
 
     $this->actingAs($guruWalas)
         ->get(route('homeroom.index'))

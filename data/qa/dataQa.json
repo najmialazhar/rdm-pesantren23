@@ -1,0 +1,339 @@
+{
+  "issues": {
+    "setup": "https://github.com/najmialazhar/rdm-pesantren23/issues/150",
+    "user": "https://github.com/najmialazhar/rdm-pesantren23/issues/151",
+    "acad": "https://github.com/najmialazhar/rdm-pesantren23/issues/152",
+    "stud": "https://github.com/najmialazhar/rdm-pesantren23/issues/153",
+    "ekskul": "https://github.com/najmialazhar/rdm-pesantren23/issues/154",
+    "gradeWalas": "https://github.com/najmialazhar/rdm-pesantren23/issues/155",
+    "printTa": "https://github.com/najmialazhar/rdm-pesantren23/issues/156"
+  },
+  "baseUrl": "http://127.0.0.1:8019",
+  "subjectGroups": [
+    "Kelompok Umum",
+    "Kelompok Agama",
+    "Kelompok MIPA"
+  ],
+  "academic": {
+    "activeYear": "2025/2026",
+    "nextYear": "2026/2027",
+    "initialSemester": "ganjil",
+    "activeSemester": "genap"
+  },
+  "grading": {
+    "weeklyHours": "4",
+    "weightNh": "40",
+    "weightPts": "20",
+    "weightPas": "40",
+    "sumatifScorePrimary": "90",
+    "sumatifScoreSecondary": "80",
+    "sumatifScoreManualStudent": "85",
+    "ptsPrimary": "80",
+    "pasPrimary": "90",
+    "expectedHpaPrimary": "88",
+    "ekskulInvalidScore": "125",
+    "ekskulScoreEntry": "94",
+    "ekskulScoreGrad": "90",
+    "ekskulPredicate": "Sangat Baik"
+  },
+  "scenarios": {
+    "sd": {
+      "num": 1,
+      "slug": "sd",
+      "incompatibleSlug": "mts",
+      "schoolName": "SD Negeri Harapan 01",
+      "expectedInstitutionLabel": "Sekolah",
+      "expectedStudentLabel": "Siswa",
+      "expectedHeadmasterLabel": "Kepala Sekolah",
+      "proktor": {
+        "name": "Operator SD Utama",
+        "email": "operator.sd@contoh.test",
+        "pass": "OperatorSD#2026"
+      },
+      "defaultUserPass": "SekolahDasar#2026",
+      "teachers": {
+        "utama": {
+          "name": "Ibu Sari Guru SD",
+          "email": "sari.sd@contoh.test",
+          "nuptk": "7100000101",
+          "nik": "3201000000000101",
+          "pass": "SariSD#2026"
+        },
+        "proktorGuru": {
+          "name": "Pak Budi Guru Proktor",
+          "email": "budi.sd@contoh.test",
+          "nuptk": "7100000102",
+          "nik": "3201000000000102",
+          "pass": "BudiSD#2026"
+        },
+        "ekskulOnly": {
+          "name": "Kak Riko Pembina Ekskul",
+          "email": "riko.sd@contoh.test",
+          "nuptk": "7100000103",
+          "nik": "3201000000000103",
+          "pass": "RikoSD#2026"
+        }
+      },
+      "bulkTeachers": [
+        ["Bu Ani Import SD", "ani.sd@contoh.test", "7100000201", "3201000000000201", "YA"],
+        ["Pak Dedi Import SD", "dedi.sd@contoh.test", "7100000202", "3201000000000202", "YA"],
+        ["Bu Lina Import SD", "lina.sd@contoh.test", "7100000203", "3201000000000203", "YA"]
+      ],
+      "grades": ["I", "II", "III", "IV", "V", "VI"],
+      "createRooms": [
+        { "grade": "VI", "name": "VI A" },
+        { "grade": "IV", "name": "IV A" },
+        { "grade": "II", "name": "II A" },
+        { "grade": "V", "name": "V A" },
+        { "grade": "III", "name": "III A" },
+        { "grade": "I", "name": "I B" },
+        { "grade": "I", "name": "I A" },
+        { "grade": "VI", "name": "VI Z" }
+      ],
+      "dummyRoomEdit": { "from": "VI Z", "to": "VI TEMP" },
+      "expectedRoomOrder": ["I A", "I B", "II A", "III A", "IV A", "V A", "VI A"],
+      "manualSubject": { "code": "MTK", "name": "Matematika", "kkm": "72" },
+      "importSubjects": [
+        ["BIN", "Bahasa Indonesia", "Kelompok Umum", "SEMUA", "75"],
+        ["IPA", "IPAS", "Kelompok Umum", "III, IV, V, VI", "74"]
+      ],
+      "manualStudent": {
+        "nis": "11001",
+        "nisn": "0011001001",
+        "name": "Adi Siswa Manual",
+        "gender": "L",
+        "room": "I A",
+        "acceptedGrade": "I"
+      },
+      "transferStudent": {
+        "nis": "11002",
+        "nisn": "0011001002",
+        "name": "Citra Siswa Pindah",
+        "gender": "P",
+        "fromRoom": "I A",
+        "toRoom": "I B"
+      },
+      "mutationStudent": {
+        "nis": "11003",
+        "nisn": "0011001003",
+        "name": "Doni Siswa Mutasi",
+        "gender": "L",
+        "room": "II A"
+      },
+      "bulkStudents": [
+        ["11101", "0011100101", "Siswa Kelas 1A Satu", "L", "I A", "Bandung", "2019-01-10", "Islam", "Anak Kandung", "1", "08111", "Jl. 1", "TK A", "2025-07-01", "I"],
+        ["11102", "0011100102", "Siswa Kelas 1A Dua", "P", "I A", "Bandung", "2019-02-11", "Islam", "Anak Kandung", "2", "08112", "Jl. 1", "TK A", "2025-07-01", "I"],
+        ["11201", "0011100201", "Siswa Kelas 2A Satu", "L", "II A", "Bandung", "2018-03-12", "Islam", "Anak Kandung", "1", "08121", "Jl. 2", "SD A", "2024-07-01", "I"],
+        ["11301", "0011100301", "Siswa Kelas 3A Satu", "P", "III A", "Bandung", "2017-04-13", "Islam", "Anak Kandung", "1", "08131", "Jl. 3", "SD A", "2023-07-01", "I"],
+        ["11401", "0011100401", "Siswa Kelas 4A Satu", "L", "IV A", "Bandung", "2016-05-14", "Islam", "Anak Kandung", "1", "08141", "Jl. 4", "SD A", "2022-07-01", "I"],
+        ["11501", "0011100501", "Siswa Kelas 5A Satu", "P", "V A", "Bandung", "2015-06-15", "Islam", "Anak Kandung", "1", "08151", "Jl. 5", "SD A", "2021-07-01", "I"],
+        ["11601", "0011100601", "Siswa Kelas 6A Lulus", "P", "VI A", "Bandung", "2014-07-16", "Islam", "Anak Kandung", "1", "08161", "Jl. 6", "SD A", "2020-07-01", "I"],
+        ["11602", "0011100602", "Siswa Kelas 6A Dua", "L", "VI A", "Bandung", "2014-08-17", "Islam", "Anak Kandung", "2", "08162", "Jl. 6", "SD A", "2020-07-01", "I"]
+      ],
+      "ekskulName": "Pramuka Siaga",
+      "retainedStudentName": "Siswa Kelas 1A Dua",
+      "promotionChecks": [
+        { "name": "Siswa Kelas 1A Satu", "expectedRoom": "II A" },
+        { "name": "Siswa Kelas 1A Dua", "expectedRoom": "I A" },
+        { "name": "Siswa Kelas 2A Satu", "expectedRoom": "III A" },
+        { "name": "Siswa Kelas 3A Satu", "expectedRoom": "IV A" },
+        { "name": "Siswa Kelas 4A Satu", "expectedRoom": "V A" },
+        { "name": "Siswa Kelas 5A Satu", "expectedRoom": "VI A" }
+      ],
+      "graduatedStudentName": "Siswa Kelas 6A Lulus",
+      "previewExpectations": ["Naik ke II", "Naik ke III", "Naik ke IV", "Naik ke V", "Naik ke VI", "Lulus ke Alumni"]
+    },
+    "mts": {
+      "num": 2,
+      "slug": "mts",
+      "incompatibleSlug": "sd",
+      "schoolName": "MTs Harapan Bangsa",
+      "expectedInstitutionLabel": "Madrasah",
+      "expectedStudentLabel": "Santri",
+      "expectedHeadmasterLabel": "Kepala Madrasah",
+      "proktor": {
+        "name": "Operator MTs Utama",
+        "email": "operator.mts@contoh.test",
+        "pass": "OperatorMTs#2026"
+      },
+      "defaultUserPass": "MadrasahMTs#2026",
+      "teachers": {
+        "utama": {
+          "name": "Ustadz Zaki Guru MTs",
+          "email": "zaki.mts@contoh.test",
+          "nuptk": "7200000101",
+          "nik": "3202000000000101",
+          "pass": "ZakiMTs#2026"
+        },
+        "proktorGuru": {
+          "name": "Ustadz Fikri Guru Proktor",
+          "email": "fikri.mts@contoh.test",
+          "nuptk": "7200000102",
+          "nik": "3202000000000102",
+          "pass": "FikriMTs#2026"
+        },
+        "ekskulOnly": {
+          "name": "Ustadz Iqbal Ekskul",
+          "email": "iqbal.mts@contoh.test",
+          "nuptk": "7200000103",
+          "nik": "3202000000000103",
+          "pass": "IqbalMTs#2026"
+        }
+      },
+      "bulkTeachers": [
+        ["Ustadzah Aminah Import MTs", "aminah.mts@contoh.test", "7200000201", "3202000000000201", "YA"],
+        ["Ustadz Hasan Import MTs", "hasan.mts@contoh.test", "7200000202", "3202000000000202", "YA"]
+      ],
+      "grades": ["VII", "VIII", "IX"],
+      "createRooms": [
+        { "grade": "IX", "name": "IX A" },
+        { "grade": "VII", "name": "VII B" },
+        { "grade": "VIII", "name": "VIII A" },
+        { "grade": "VII", "name": "VII A" },
+        { "grade": "IX", "name": "IX Z" }
+      ],
+      "dummyRoomEdit": { "from": "IX Z", "to": "IX TEMP" },
+      "expectedRoomOrder": ["VII A", "VII B", "VIII A", "IX A"],
+      "manualSubject": { "code": "FQH", "name": "Fiqih", "kkm": "75" },
+      "importSubjects": [
+        ["MTK", "Matematika", "Kelompok Umum", "SEMUA", "75"],
+        ["ARB", "Bahasa Arab", "Kelompok Agama", "VII, VIII, IX", "75"]
+      ],
+      "manualStudent": {
+        "nis": "21001",
+        "nisn": "0021001001",
+        "name": "Ahmad Santri Manual",
+        "gender": "L",
+        "room": "VII A",
+        "acceptedGrade": "VII"
+      },
+      "transferStudent": {
+        "nis": "21002",
+        "nisn": "0021001002",
+        "name": "Zahra Santri Pindah",
+        "gender": "P",
+        "fromRoom": "VII A",
+        "toRoom": "VII B"
+      },
+      "mutationStudent": {
+        "nis": "21003",
+        "nisn": "0021001003",
+        "name": "Farhan Santri Mutasi",
+        "gender": "L",
+        "room": "VIII A"
+      },
+      "bulkStudents": [
+        ["21701", "0021700101", "Santri Kelas 7A Satu", "L", "VII A", "Garut", "2013-01-10", "Islam", "Anak Kandung", "1", "08211", "Jl. 7", "SD A", "2025-07-01", "VII"],
+        ["21702", "0021700102", "Santri Kelas 7A Dua", "P", "VII A", "Garut", "2013-02-11", "Islam", "Anak Kandung", "2", "08212", "Jl. 7", "SD A", "2025-07-01", "VII"],
+        ["21801", "0021800201", "Santri Kelas 8A Satu", "L", "VIII A", "Garut", "2012-03-12", "Islam", "Anak Kandung", "1", "08221", "Jl. 8", "SD A", "2024-07-01", "VII"],
+        ["21901", "0021900301", "Santri Kelas 9A Lulus", "P", "IX A", "Garut", "2011-04-13", "Islam", "Anak Kandung", "1", "08231", "Jl. 9", "SD A", "2023-07-01", "VII"],
+        ["21902", "0021900302", "Santri Kelas 9A Dua", "L", "IX A", "Garut", "2011-05-14", "Islam", "Anak Kandung", "2", "08232", "Jl. 9", "SD A", "2023-07-01", "VII"]
+      ],
+      "ekskulName": "Tahfidz Quran",
+      "retainedStudentName": "Santri Kelas 7A Dua",
+      "promotionChecks": [
+        { "name": "Santri Kelas 7A Satu", "expectedRoom": "VIII A" },
+        { "name": "Santri Kelas 7A Dua", "expectedRoom": "VII A" },
+        { "name": "Santri Kelas 8A Satu", "expectedRoom": "IX A" }
+      ],
+      "graduatedStudentName": "Santri Kelas 9A Lulus",
+      "previewExpectations": ["Naik ke VIII", "Naik ke IX", "Lulus ke Alumni"]
+    },
+    "sma": {
+      "num": 3,
+      "slug": "sma",
+      "incompatibleSlug": "sd",
+      "schoolName": "SMA Nusantara 01",
+      "expectedInstitutionLabel": "Sekolah",
+      "expectedStudentLabel": "Siswa",
+      "expectedHeadmasterLabel": "Kepala Sekolah",
+      "proktor": {
+        "name": "Operator SMA Utama",
+        "email": "operator.sma@contoh.test",
+        "pass": "OperatorSMA#2026"
+      },
+      "defaultUserPass": "SekolahMenengah#2026",
+      "teachers": {
+        "utama": {
+          "name": "Pak Hendra Guru SMA",
+          "email": "hendra.sma@contoh.test",
+          "nuptk": "7300000101",
+          "nik": "3203000000000101",
+          "pass": "HendraSMA#2026"
+        },
+        "proktorGuru": {
+          "name": "Ibu Ratna Guru Proktor",
+          "email": "ratna.sma@contoh.test",
+          "nuptk": "7300000102",
+          "nik": "3203000000000102",
+          "pass": "RatnaSMA#2026"
+        },
+        "ekskulOnly": {
+          "name": "Kak Dimas Ekskul",
+          "email": "dimas.sma@contoh.test",
+          "nuptk": "7300000103",
+          "nik": "3203000000000103",
+          "pass": "DimasSMA#2026"
+        }
+      },
+      "bulkTeachers": [
+        ["Bu Maya Import SMA", "maya.sma@contoh.test", "7300000201", "3203000000000201", "YA"],
+        ["Pak Yoga Import SMA", "yoga.sma@contoh.test", "7300000202", "3203000000000202", "YA"]
+      ],
+      "grades": ["X", "XI", "XII"],
+      "createRooms": [
+        { "grade": "XII", "name": "XII A" },
+        { "grade": "X", "name": "X B" },
+        { "grade": "XI", "name": "XI A" },
+        { "grade": "X", "name": "X A" },
+        { "grade": "XII", "name": "XII Z" }
+      ],
+      "dummyRoomEdit": { "from": "XII Z", "to": "XII TEMP" },
+      "expectedRoomOrder": ["X A", "X B", "XI A", "XII A"],
+      "manualSubject": { "code": "FIS", "name": "Fisika", "kkm": "76" },
+      "importSubjects": [
+        ["BIN", "Bahasa Indonesia", "Kelompok Umum", "SEMUA", "75"],
+        ["KIM", "Kimia", "Kelompok MIPA", "X, XI, XII", "76"]
+      ],
+      "manualStudent": {
+        "nis": "31001",
+        "nisn": "0031001001",
+        "name": "Rama Siswa Manual",
+        "gender": "L",
+        "room": "X A",
+        "acceptedGrade": "X"
+      },
+      "transferStudent": {
+        "nis": "31002",
+        "nisn": "0031001002",
+        "name": "Nadia Siswa Pindah",
+        "gender": "P",
+        "fromRoom": "X A",
+        "toRoom": "X B"
+      },
+      "mutationStudent": {
+        "nis": "31003",
+        "nisn": "0031001003",
+        "name": "Bagas Siswa Mutasi",
+        "gender": "L",
+        "room": "XI A"
+      },
+      "bulkStudents": [
+        ["31101", "0031100101", "Siswa Kelas 10A Satu", "L", "X A", "Cimahi", "2010-01-10", "Islam", "Anak Kandung", "1", "08311", "Jl. 10", "SMP A", "2025-07-01", "X"],
+        ["31102", "0031100102", "Siswa Kelas 10A Dua", "P", "X A", "Cimahi", "2010-02-11", "Islam", "Anak Kandung", "2", "08312", "Jl. 10", "SMP A", "2025-07-01", "X"],
+        ["31201", "0031200201", "Siswa Kelas 11A Satu", "L", "XI A", "Cimahi", "2009-03-12", "Islam", "Anak Kandung", "1", "08321", "Jl. 11", "SMP A", "2024-07-01", "X"],
+        ["31301", "0031300301", "Siswa Kelas 12A Lulus", "P", "XII A", "Cimahi", "2008-04-13", "Islam", "Anak Kandung", "1", "08331", "Jl. 12", "SMP A", "2023-07-01", "X"],
+        ["31302", "0031300302", "Siswa Kelas 12A Dua", "L", "XII A", "Cimahi", "2008-05-14", "Islam", "Anak Kandung", "2", "08332", "Jl. 12", "SMP A", "2023-07-01", "X"]
+      ],
+      "ekskulName": "KIR Sains",
+      "retainedStudentName": "Siswa Kelas 10A Dua",
+      "promotionChecks": [
+        { "name": "Siswa Kelas 10A Satu", "expectedRoom": "XI A" },
+        { "name": "Siswa Kelas 10A Dua", "expectedRoom": "X A" },
+        { "name": "Siswa Kelas 11A Satu", "expectedRoom": "XII A" }
+      ],
+      "graduatedStudentName": "Siswa Kelas 12A Lulus",
+      "previewExpectations": ["Naik ke XI", "Naik ke XII", "Lulus ke Alumni"]
+    }
+  }
+}

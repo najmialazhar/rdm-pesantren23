@@ -4,6 +4,7 @@ namespace App\Modules\Students\Queries;
 
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Models\StudentMutation;
 use App\Modules\Students\Models\StudentTransfer;
@@ -43,12 +44,12 @@ class StudentsQuery
             ->get();
 
         $classrooms = $activePeriod !== null
-            ? Classroom::query()
-                ->where('academic_period_id', $activePeriod->id)
-                ->with('homeroomTeacher:id,name')
-                ->orderBy('grade_level')
-                ->orderBy('name')
-                ->get()
+            ? EducationLevel::sortClassrooms(
+                Classroom::query()
+                    ->where('academic_period_id', $activePeriod->id)
+                    ->with('homeroomTeacher:id,name')
+                    ->get(),
+            )
             : collect();
 
         $activeEnrollments = collect();

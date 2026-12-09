@@ -22,7 +22,7 @@ it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, 
         ->assertOk()
         ->assertSee('Aktivasi Awal Lembaga')
         ->assertSee('Identitas Lembaga')
-        ->assertSee('Jenis Lembaga')
+        ->assertSee('Jenjang Lembaga')
         ->assertDontSee('Jenis Lembaga (Kelas VII–IX)')
         ->assertSee('Akun Super Admin Utama')
         ->assertDontSee('Kembali ke Masuk');
@@ -111,4 +111,32 @@ it('mengunci halaman setup awal jika database sudah di-seed via CleanSetupSeeder
 
     $this->get(route('setup.index'))->assertRedirect(route('login'));
     $this->post(route('setup.store'), [])->assertForbidden();
+});
+
+it('mengaktifkan instalasi baru sebagai jenjang SD dan MA melalui halaman /setup dengan pengaturan bawaan sesuai jenjang', function () {
+    $this->get(route('setup.index'))
+        ->assertOk()
+        ->assertSee('SD / MI (Kelas I–VI)')
+        ->assertSee('SMP / MTs (Kelas VII–IX)')
+        ->assertSee('SMA / MA / SMK (Kelas X–XII)')
+        ->assertDontSee('<option value="mi"', false)
+        ->assertDontSee('<option value="smk"', false);
+
+    $this->post(route('setup.store'), [
+        'name' => 'SD Negeri Harapan 01',
+        'school_type' => 'sd',
+        'npsn' => '20211122',
+        'admin_name' => 'Operator SD Harapan',
+        'admin_email' => 'admin@sdharapan.sch.id',
+        'admin_password' => 'Harapan#2026',
+        'admin_password_confirmation' => 'Harapan#2026',
+    ])->assertRedirect(route('dashboard'));
+
+    $school = SchoolProfile::query()->firstOrFail();
+    expect($school->school_type)->toBe('sd')
+        ->and($school->resolvedInstitutionLabel())->toBe('Sekolah')
+        ->and($school->resolvedStudentLabel())->toBe('Siswa')
+        ->and($school->resolvedHeadmasterTitle())->toBe('Kepala Sekolah')
+        ->and($school->print_cover_subtitle)->toBe('SEKOLAH DASAR (SD)')
+        ->and($school->print_phase)->toBe('C');
 });
