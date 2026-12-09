@@ -1,5 +1,21 @@
 [
     {
+        "version": "2.3.0",
+        "date": "2026-12-10",
+        "summary": "Dukungan Semua Jenjang (SD/MI, SMP/MTs, SMA/MA/SMK), Aturan 1 Wali Kelas, Pengamanan Impor & Cetak Rapor Maksimal 2 Halaman",
+        "changed": [
+            "Menghadirkan dukungan penuh untuk seluruh jenjang pendidikan dasar dan menengah (MI/SD Kelas I–VI, MTs/SMP Kelas VII–IX, dan MA/SMA/SMK Kelas X–XII) mulai dari halaman aktivasi awal (/setup), pengaturan profil lembaga, impor/ekspor mata pelajaran (termasuk tingkat SEMUA), pengurutan rombel otomatis, hingga kenaikan kelas dan kelulusan tingkat akhir (#157).",
+            "Menerapkan aturan tunggal 1 Guru = 1 Wali Kelas di seluruh alur penugasan wali kelas serta penandaan otomatis pada pilihan dropdown agar guru tidak merangkap dua rombel sekaligus (#157).",
+            "Menyempurnakan pencocokan otomatis akun guru, wali kelas, dan pembina ekskul berbasis NUPTK serta Email saat memulihkan file cadangan .rdm (#157).",
+            "Menyetel tampilan cetak rapor PDF kertas F4 agar otomatis menyesuaikan kepadatan sehingga maksimal tepat 2 halaman per peserta didik meskipun seluruh mata pelajaran dan capaian kompetensi terisi penuh (#157)."
+        ],
+        "improvements": [
+            "Memperketat validasi impor Excel Data Siswa dan Pengguna (urutan kolom template, batas panjang karakter database, dan pencegahan konflik NIS/NISN/Email/NUPTK) agar baris bermasalah langsung ditolak dengan pesan yang jelas (#157).",
+            "Memperkuat pembatasan hak akses Master Ekstrakurikuler khusus Admin/Proktor, pembatasan Buka Kunci Nilai oleh Wali Kelas khusus pada kelas binaannya di tahun aktif, penguncian edit data periode arsip tahun lalu, serta validasi siswa aktif saat menyimpan nilai sumatif dan prestasi (#157).",
+            "Menjadikan filter Rombel pada halaman Status Nilai langsung memuat data secara otomatis saat dipilih tanpa memerlukan klik tombol tambahan (#157)."
+        ]
+    },
+    {
         "version": "2.2.0",
         "date": "2026-12-06",
         "summary": "Perbaikan Lintas Modul & Hosting Tanpa Symlink, Dukungan Penuh Mudir Multi-Peran, & Backup Waktu WIB",

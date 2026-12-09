@@ -2,6 +2,23 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.3.0 (2026-12-10)
+
+[Full Changelog](https://github.com/najmialazhar/rdm-pesantren23/compare/v2.2.0...v2.3.0)
+
+### Features
+
+* **multi-jenjang:** dukung penuh jenjang pendidikan **MI/SD (Kelas I–VI)**, **MTs/SMP (Kelas VII–IX)**, dan **MA/SMA/SMK (Kelas X–XII)** lewat katalog `EducationLevel`, setup awal multi-jenjang, opsi tingkat `SEMUA` pada impor/ekspor mapel, urutan rombel I–XII konsisten, serta transisi naik kelas & kelulusan otomatis sesuai tingkat akhir jenjang ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+* **homeroom:** terapkan aturan **1 Guru = 1 Wali Kelas** (`HomeroomUniquenessValidator`) di seluruh form tambah/ubah rombel, simpan wali kelas massal, dan buka tahun ajaran baru lengkap dengan penandaan otomatis opsi terpakai di dropdown ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+* **backup & pdf:** hadirkan pemetaan pintar akun guru/wali kelas/pembina berbasis **NUPTK & Email** saat memulihkan cadangan `.rdm` serta tata letak cetak rapor PDF F4 adaptif agar maksimal **2 halaman per santri** meski seluruh mapel terisi penuh ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+* **release & qa:** tambahkan suite pengujian E2E seluruh jenjang (`scripts/e2e/run-all-levels-e2e.mjs` 27 skenario + `tests/UI/`), `RealisticDemoSeeder`, `export-ignore` di `.gitattributes`, dan skrip pembungkus paket produksi `scripts/build-release.ps1` ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+
+### Bug Fixes & Improvements
+
+* **excel import:** perketat validasi urutan header template resmi, batas panjang kolom MariaDB, rentang anak ke-, dan konflik NIS/NISN/Email/NUPTK pada impor Excel Siswa dan Pengguna untuk mencegah error potong data ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+* **rbac & arsip:** batasi pengelolaan Master Ekstrakurikuler khusus Admin/Proktor (`academic.subjects.manage`), kecualikan Super Admin dari pilihan pembina, batasi aksi Buka Kunci Nilai agar Wali Kelas hanya membuka kelas binaannya pada periode aktif, kunci mutasi kelas/nilai pada periode arsip, dan validasi keanggotaan siswa aktif pada input nilai sumatif serta prestasi ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+* **ux:** ubah filter rombel di halaman **Status Nilai** agar otomatis memuat progres saat dipilih tanpa perlu klik tombol tampilkan tambahan ([#157](https://github.com/najmialazhar/rdm-pesantren23/pull/157))
+
 ## 2.2.0 (2026-12-06)
 
 [Full Changelog](https://github.com/najmialazhar/rdm-pesantren23/compare/v2.1.0...v2.2.0)
