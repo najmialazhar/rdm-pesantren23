@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\Curriculum;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
 use App\Modules\Academic\Models\TeachingAssignment;
@@ -14,6 +16,7 @@ use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Models\TermExamScore;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Shared\Support\XlsxWorkbook;
+use Database\Seeders\CleanSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -309,4 +312,63 @@ it('menggabungkan mapel lama per tingkat menjadi satu master mapel saat migrasi 
         ->and($tafsir->kkmForGrade('IX'))->toBe(72)
         ->and(TeachingAssignment::query()->where('classroom_id', $c7a->id)->where('subject_id', $tafsir->id)->exists())->toBeTrue()
         ->and(TeachingAssignment::query()->where('classroom_id', $c8a->id)->where('subject_id', $tafsir->id)->exists())->toBeTrue();
+});
+
+it('mendukung pembuatan mapel multi-tingkat dan impor excel SEMUA pada jenjang SD serta menolak tingkat di luar jenjang', function () {
+    $this->seed(CleanSetupSeeder::class);
+    $admin = User::query()->where('email', User::SUPERADMIN_EMAIL)->firstOrFail();
+
+    SchoolProfile::query()->create(array_merge(
+        SchoolProfile::defaultPrintSettings('sd'),
+        ['name' => 'SD Contoh 01', 'school_type' => 'sd', 'setup_completed_at' => now()],
+    ));
+
+    $curriculum = Curriculum::ensureDefaultExists();
+    $group = SubjectGroup::query()->create(['curriculum_id' => $curriculum->id, 'name' => 'Umum', 'sort_order' => 1]);
+
+    // Tingkat di luar SD ditolak
+    $this->actingAs($admin)
+        ->post(route('academic.subjects.store'), [
+            'curriculum_id' => $curriculum->id,
+            'subject_group_id' => $group->id,
+            'code' => 'IPS-SD',
+            'name' => 'IPS',
+            'grade_levels' => ['VII'],
+            'kkm_by_level' => ['VII' => 75],
+        ])
+        ->assertSessionHasErrors('grade_levels.0');
+
+    // Simpan mapel sebagian tingkat SD (I, IV, VI)
+    $this->actingAs($admin)
+        ->post(route('academic.subjects.store'), [
+            'curriculum_id' => $curriculum->id,
+            'subject_group_id' => $group->id,
+            'code' => 'MTK-SD',
+            'name' => 'Matematika',
+            'grade_levels' => ['I', 'IV', 'VI'],
+            'kkm_by_level' => ['I' => 70, 'IV' => 72, 'VI' => 75],
+        ])
+        ->assertRedirect(route('academic.subjects'));
+
+    $mtk = Subject::query()->where('code', 'MTK-SD')->with('gradeLevels')->firstOrFail();
+    expect($mtk->gradeLevelLabels())->toBe(['I', 'IV', 'VI'])
+        ->and($mtk->kkmForGrade('VI'))->toBe(75);
+
+    // Import Excel dengan token SEMUA -> otomatis 6 tingkat SD (I-VI)
+    $upload = makeMultiGradeSubjectsXlsx(
+        ['Kode Mapel *', 'Nama Mata Pelajaran *', 'Kelompok Mapel *', 'Tingkat *', 'KKM * (0-100)'],
+        [['BIN-SD', 'Bahasa Indonesia', 'Umum', 'SEMUA', 74]],
+        'mapel-sd.xlsx',
+    );
+
+    $this->actingAs($admin)
+        ->post(route('academic.subjects.import'), [
+            'curriculum_id' => $curriculum->id,
+            'excel_file' => $upload,
+        ])
+        ->assertRedirect(route('academic.subjects'))
+        ->assertSessionHas('status');
+
+    $bin = Subject::query()->where('code', 'BIN-SD')->with('gradeLevels')->firstOrFail();
+    expect($bin->gradeLevelLabels())->toBe(['I', 'II', 'III', 'IV', 'V', 'VI']);
 });

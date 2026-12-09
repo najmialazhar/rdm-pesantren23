@@ -10,6 +10,7 @@ use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Students\Models\StudentEnrollment;
 
 class AcademicQuery
@@ -57,17 +58,17 @@ class AcademicQuery
             ->get();
 
         $classrooms = $activePeriod !== null
-            ? Classroom::query()
-                ->where('academic_period_id', $activePeriod->id)
-                ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
-                ->withCount([
-                    'enrollments' => static fn ($q) => $q->where('is_active', true),
-                    'enrollments as total_enrollments_count',
-                    'teachingAssignments',
-                ])
-                ->orderBy('grade_level')
-                ->orderBy('name')
-                ->get()
+            ? EducationLevel::sortClassrooms(
+                Classroom::query()
+                    ->where('academic_period_id', $activePeriod->id)
+                    ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
+                    ->withCount([
+                        'enrollments' => static fn ($q) => $q->where('is_active', true),
+                        'enrollments as total_enrollments_count',
+                        'teachingAssignments',
+                    ])
+                    ->get(),
+            )
             : collect();
 
         $teachers = User::query()
@@ -168,13 +169,13 @@ class AcademicQuery
             ->values();
 
         $classrooms = $activePeriod !== null
-            ? Classroom::query()
-                ->where('academic_period_id', $activePeriod->id)
-                ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
-                ->withCount(['enrollments' => static fn ($q) => $q->where('is_active', true)])
-                ->orderBy('grade_level')
-                ->orderBy('name')
-                ->get()
+            ? EducationLevel::sortClassrooms(
+                Classroom::query()
+                    ->where('academic_period_id', $activePeriod->id)
+                    ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
+                    ->withCount(['enrollments' => static fn ($q) => $q->where('is_active', true)])
+                    ->get(),
+            )
             : collect();
 
         $curriculums = Curriculum::query()->orderByDesc('is_default')->orderBy('id')->get();

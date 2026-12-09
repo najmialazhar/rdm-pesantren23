@@ -12,7 +12,7 @@
             <div class="grid gap-4 md:grid-cols-2">
                 <form method="GET" action="{{ route('grading.status') }}" class="flex items-end gap-2">
                     <div class="w-full max-w-xs">
-                        <x-ui.select label="Rombel" name="kelas">
+                        <x-ui.select label="Rombel" name="kelas" onchange="this.form.submit()">
                             @foreach ($classrooms as $classroom)
                                 <option value="{{ $classroom->id }}" @selected($selectedClassroom?->id === $classroom->id)>
                                     {{ $classroom->name }} (Kelas {{ $classroom->grade_level }})
@@ -20,7 +20,6 @@
                             @endforeach
                         </x-ui.select>
                     </div>
-                    <x-ui.button type="submit" variant="neutral" size="sm">Tampilkan</x-ui.button>
                 </form>
 
                 <div class="rounded-box border border-base-300 bg-base-200/60 p-3">
@@ -57,7 +56,7 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($assignment->status === 'submitted' && $canUnlock)
+                                @if ($assignment->status === 'submitted' && auth()->user()?->can('unlock', $assignment))
                                     <form method="POST" action="{{ route('grading.unlock', $assignment) }}">
                                         @csrf
                                         <x-ui.button type="submit" variant="ghost" size="xs">Buka Kunci</x-ui.button>

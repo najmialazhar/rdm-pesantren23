@@ -27,3 +27,10 @@ Homestead.yaml
 Thumbs.db
 __pycache__/
 *.pyc
+/playwright-report/
+/test-results/
+/data/qa/.auth/
+/storage/app/qa-*.sqlite*
+/storage/app/qa-artifacts/
+~$*.xlsx
+~$*.docx

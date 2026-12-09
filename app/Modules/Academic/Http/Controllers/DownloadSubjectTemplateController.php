@@ -5,6 +5,7 @@ namespace App\Modules\Academic\Http\Controllers;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -23,6 +24,22 @@ class DownloadSubjectTemplateController
 
     /** @var list<int> */
     public const TEXT_COLUMNS = [0];
+
+    /**
+     * @return list<string>
+     */
+    public static function headers(): array
+    {
+        $levelsSlash = EducationLevel::gradesLabel(separator: '/');
+
+        return [
+            'Kode Mapel *',
+            'Nama Mata Pelajaran *',
+            'Kelompok Mapel *',
+            "Tingkat * ({$levelsSlash})",
+            'KKM * (0-100)',
+        ];
+    }
 
     /**
      * @return list<list<string|int>>
@@ -80,11 +97,14 @@ class DownloadSubjectTemplateController
         $hintGroups = $groups !== '' ? "Kelompok tersedia: {$groups}." : 'Kelompok baru akan dibuat otomatis.';
         $schoolTitle = Str::upper(SchoolProfile::current()->name);
 
+        $levelsSlash = EducationLevel::gradesLabel(separator: '/');
+        $levelsComma = EducationLevel::gradesLabel();
+
         return XlsxWorkbook::download(
             filename: 'Template-Import-Mapel.xlsx',
             title: "TEMPLATE IMPORT MATA PELAJARAN & KKM — {$schoolTitle}",
-            subtitle: "Isi mulai baris ke-5. Tingkat diisi VII / VIII / IX atau pisahkan koma (mis. VII, VIII, IX). {$hintGroups}",
-            headers: self::HEADERS,
+            subtitle: "Isi mulai baris ke-5. Tingkat diisi {$levelsSlash} atau pisahkan koma (mis. {$levelsComma}). {$hintGroups}",
+            headers: self::headers(),
             rows: $existingRows,
             emptyBorderedRows: 25,
             textColumns: self::TEXT_COLUMNS,

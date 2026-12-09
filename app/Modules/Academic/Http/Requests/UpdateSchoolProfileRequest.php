@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,7 +30,7 @@ class UpdateSchoolProfileRequest extends FormRequest
             'app_name' => ['nullable', 'string', 'max:100'],
             'app_tagline' => ['nullable', 'string', 'max:150'],
             'login_help_text' => ['nullable', 'string', 'max:255'],
-            'school_type' => ['nullable', Rule::in(['mts', 'smp'])],
+            'school_type' => ['nullable', Rule::in(EducationLevel::slugs())],
             'institution_label' => ['nullable', 'string', 'max:40'],
             'student_label' => ['nullable', 'string', 'max:40'],
             'headmaster_title' => ['nullable', 'string', 'max:50'],

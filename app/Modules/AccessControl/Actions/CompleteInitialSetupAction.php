@@ -5,6 +5,7 @@ namespace App\Modules\AccessControl\Actions;
 use App\Models\User;
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\AccessControl\Support\InitialSetupState;
 use App\Shared\Support\PublicUploadHelper;
@@ -50,8 +51,8 @@ class CompleteInitialSetupAction
 
             Curriculum::ensureDefaultExists();
 
-            $schoolType = ($data['school_type'] ?? 'mts') === 'smp' ? 'smp' : 'mts';
-            $isSmp = $schoolType === 'smp';
+            $schoolType = EducationLevel::resolveFromSetup($data['school_type'] ?? null, $data['name'] ?? null);
+            $defaults = EducationLevel::defaultsFor($schoolType);
 
             SchoolProfile::query()->create(array_merge(
                 SchoolProfile::defaultPrintSettings($schoolType),
@@ -63,9 +64,9 @@ class CompleteInitialSetupAction
                     'app_name' => $data['app_name'] ?? null,
                     'app_logo_path' => $logoPath,
                     'school_type' => $schoolType,
-                    'institution_label' => $isSmp ? 'Sekolah' : 'Madrasah',
-                    'student_label' => $isSmp ? 'Siswa' : 'Santri',
-                    'headmaster_title' => $isSmp ? 'Kepala Sekolah' : 'Kepala Madrasah',
+                    'institution_label' => $defaults['institution_label'],
+                    'student_label' => $defaults['student_label'],
+                    'headmaster_title' => $defaults['headmaster_title'],
                     'setup_completed_at' => now(),
                 ],
             ));

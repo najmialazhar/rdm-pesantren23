@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Homeroom\Models\Extracurricular;
 use Illuminate\Support\Facades\Schema;
 
@@ -36,7 +37,7 @@ class SidebarNavigationQuery
         $assignments = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('teacher_id', $user->id)
-            ->with(['subject:id,curriculum_id,code,name', 'subject.curriculum:id,code,name', 'classroom:id,name'])
+            ->with(['subject:id,curriculum_id,code,name', 'subject.curriculum:id,code,name', 'classroom:id,name,grade_level'])
             ->get()
             ->filter(static fn (TeachingAssignment $assignment): bool => $assignment->subject !== null && $assignment->classroom !== null);
 
@@ -51,7 +52,14 @@ class SidebarNavigationQuery
                     'name' => $first->subject->name,
                     'curriculum' => $first->subject->curriculum?->name,
                     'classes' => $group
-                        ->sortBy(static fn (TeachingAssignment $item): string => $item->classroom->name)
+                        ->sort(static function (TeachingAssignment $left, TeachingAssignment $right): int {
+                            $rankCmp = EducationLevel::gradeRank((string) $left->classroom->grade_level)
+                                <=> EducationLevel::gradeRank((string) $right->classroom->grade_level);
+
+                            return $rankCmp !== 0
+                                ? $rankCmp
+                                : strnatcasecmp((string) $left->classroom->name, (string) $right->classroom->name);
+                        })
                         ->map(static fn (TeachingAssignment $item): array => [
                             'name' => $item->classroom->name,
                             'submitted' => $item->status === 'submitted',

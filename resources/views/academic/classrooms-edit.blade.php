@@ -26,9 +26,9 @@
                         </div>
                     @else
                         <x-ui.select label="Tingkat" name="grade_level" required>
-                            <option value="VII" @selected(old('grade_level', $classroom->grade_level) === 'VII')>Kelas VII</option>
-                            <option value="VIII" @selected(old('grade_level', $classroom->grade_level) === 'VIII')>Kelas VIII</option>
-                            <option value="IX" @selected(old('grade_level', $classroom->grade_level) === 'IX')>Kelas IX</option>
+                            @foreach (\App\Modules\Academic\Support\EducationLevel::currentGrades() as $gradeOption)
+                                <option value="{{ $gradeOption }}" @selected(old('grade_level', $classroom->grade_level) === $gradeOption)>Kelas {{ $gradeOption }}</option>
+                            @endforeach
                         </x-ui.select>
                     @endif
                 </div>
@@ -51,8 +51,13 @@
 
                     <x-ui.select label="Wali Kelas" name="homeroom_teacher_id" placeholder="Belum ditentukan">
                         @foreach ($teachers as $teacher)
-                            <option value="{{ $teacher->id }}" @selected((int) old('homeroom_teacher_id', $classroom->homeroom_teacher_id) === $teacher->id)>
-                                {{ $teacher->name }}
+                            @php($otherClassName = $otherHomeroomNamesByTeacherId[$teacher->id] ?? null)
+                            <option
+                                value="{{ $teacher->id }}"
+                                @selected((int) old('homeroom_teacher_id', $classroom->homeroom_teacher_id) === $teacher->id)
+                                @disabled($otherClassName !== null)
+                            >
+                                {{ $otherClassName !== null ? $teacher->name . ' (Wali ' . $otherClassName . ')' : $teacher->name }}
                             </option>
                         @endforeach
                     </x-ui.select>

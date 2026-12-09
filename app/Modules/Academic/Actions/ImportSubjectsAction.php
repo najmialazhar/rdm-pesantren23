@@ -4,8 +4,8 @@ namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
-use App\Modules\Academic\Models\SubjectGradeLevel;
 use App\Modules\Academic\Models\SubjectGroup;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -145,22 +145,25 @@ class ImportSubjectsAction
      */
     private function parseGradeLevels(string $gradeRaw, int $rowNumber): array
     {
+        $allowedLevels = EducationLevel::currentGrades();
+
         if ($gradeRaw === 'SEMUA' || $gradeRaw === 'ALL') {
-            return SubjectGradeLevel::GRADE_ORDER;
+            return $allowedLevels;
         }
 
+        $allowedLabel = EducationLevel::gradesLabel();
         $tokens = preg_split('/[\s,;|\/]+/', $gradeRaw, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         if ($tokens === []) {
             throw ValidationException::withMessages([
-                'excel_file' => "Baris {$rowNumber}: Tingkat wajib diisi (VII, VIII, IX, atau dipisah koma).",
+                'excel_file' => "Baris {$rowNumber}: Tingkat wajib diisi ({$allowedLabel}, atau dipisah koma).",
             ]);
         }
 
         $levels = [];
         foreach ($tokens as $token) {
-            if (! in_array($token, SubjectGradeLevel::GRADE_ORDER, true)) {
+            if (! in_array($token, $allowedLevels, true)) {
                 throw ValidationException::withMessages([
-                    'excel_file' => "Baris {$rowNumber}: Tingkat '{$token}' tidak valid (harus VII, VIII, atau IX).",
+                    'excel_file' => "Baris {$rowNumber}: Tingkat '{$token}' tidak valid (harus salah satu dari: {$allowedLabel}).",
                 ]);
             }
 

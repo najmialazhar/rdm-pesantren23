@@ -4,6 +4,7 @@ namespace App\Modules\Grading\Actions;
 
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\SumatifScore;
+use App\Modules\Students\Models\StudentEnrollment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -25,8 +26,15 @@ class SaveSumatifScoresAction
         }
 
         $validAssessmentIds = $assignment->sumatifAssessments()->pluck('id')->all();
+        $validStudentIds = StudentEnrollment::query()
+            ->where('academic_period_id', $assignment->academic_period_id)
+            ->where('classroom_id', $assignment->classroom_id)
+            ->where('is_active', true)
+            ->pluck('student_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
 
-        DB::transaction(function () use ($assignment, $validAssessmentIds, $scoresByAssessmentAndStudent): void {
+        DB::transaction(function () use ($assignment, $validAssessmentIds, $validStudentIds, $scoresByAssessmentAndStudent): void {
             foreach ($scoresByAssessmentAndStudent as $assessmentId => $studentScores) {
                 $assessmentIdInt = (int) $assessmentId;
                 if (! in_array($assessmentIdInt, $validAssessmentIds, true) || ! is_array($studentScores)) {
@@ -34,12 +42,17 @@ class SaveSumatifScoresAction
                 }
 
                 foreach ($studentScores as $studentId => $score) {
+                    $studentIdInt = (int) $studentId;
+                    if (! in_array($studentIdInt, $validStudentIds, true)) {
+                        continue;
+                    }
+
                     $normalized = ($score === null || $score === '') ? null : (int) $score;
 
                     SumatifScore::query()->updateOrCreate(
                         [
                             'sumatif_assessment_id' => $assessmentIdInt,
-                            'student_id' => (int) $studentId,
+                            'student_id' => $studentIdInt,
                         ],
                         [
                             'score' => $normalized,

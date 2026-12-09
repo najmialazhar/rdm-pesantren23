@@ -1,8 +1,9 @@
 @php
-    $selectedLevels = old('grade_levels', $initialLevels ?? ['VII', 'VIII', 'IX']);
-    $selectedLevels = is_array($selectedLevels) ? array_values($selectedLevels) : ['VII', 'VIII', 'IX'];
+    $activeLevels = \App\Modules\Academic\Support\EducationLevel::currentGrades();
+    $selectedLevels = old('grade_levels', $initialLevels ?? $activeLevels);
+    $selectedLevels = is_array($selectedLevels) ? array_values($selectedLevels) : $activeLevels;
     $initialKkms = [];
-    foreach (\App\Modules\Academic\Models\SubjectGradeLevel::GRADE_ORDER as $level) {
+    foreach ($activeLevels as $level) {
         $initialKkms[$level] = (int) old("kkm_by_level.{$level}", $kkmMap[$level] ?? 75);
     }
 @endphp
@@ -10,12 +11,13 @@
 <div
     class="space-y-2 rounded-box border border-base-300 rdm-surface-low p-3"
     x-data="{
+        allLevels: @js($activeLevels),
         selected: @js($selectedLevels),
         kkms: @js($initialKkms),
         syncAllKkm() {
-            const first = this.selected[0] ?? 'VII';
+            const first = this.selected[0] ?? this.allLevels[0] ?? 'VII';
             const value = this.kkms[first] ?? 75;
-            ['VII', 'VIII', 'IX'].forEach((lvl) => {
+            this.allLevels.forEach((lvl) => {
                 this.kkms[lvl] = value;
             });
         }
@@ -27,7 +29,7 @@
     </div>
 
     <div class="grid gap-2 sm:grid-cols-3">
-        @foreach (\App\Modules\Academic\Models\SubjectGradeLevel::GRADE_ORDER as $level)
+        @foreach ($activeLevels as $level)
             <div
                 class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-2.5 transition-opacity"
                 :class="selected.includes('{{ $level }}') ? 'opacity-100' : 'opacity-55'"

@@ -45,6 +45,33 @@ class CreateBackupAction
             $schoolSlug = 'sekolah';
         }
 
+        $classrooms = Classroom::query()->get();
+        $assignments = TeachingAssignment::query()->get();
+        $extracurriculars = Extracurricular::query()->get();
+
+        $referencedUserIds = $classrooms->pluck('homeroom_teacher_id')
+            ->merge($assignments->pluck('teacher_id'))
+            ->merge($extracurriculars->pluck('coordinator_id'))
+            ->filter()
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $userDirectory = $referencedUserIds === []
+            ? []
+            : User::query()
+                ->whereIn('id', $referencedUserIds)
+                ->orderBy('id')
+                ->get(['id', 'email', 'nuptk'])
+                ->map(static fn (User $user): array => [
+                    'id' => (int) $user->id,
+                    'email' => $user->email,
+                    'nuptk' => $user->nuptk,
+                ])
+                ->values()
+                ->all();
+
         $filename = "rdm-{$schoolSlug}-".now()->format('Y-m-d-His').'.rdm';
         $payload = [
             'app' => 'rdm-pesantren',
@@ -52,6 +79,7 @@ class CreateBackupAction
             'version' => 1,
             'created_by' => $actor?->name ?? 'Proktor',
             'created_at' => now()->toIso8601String(),
+            'user_directory' => $userDirectory,
             'tables' => [
                 'school_profiles' => SchoolProfile::query()->get()->toArray(),
                 'academic_periods' => AcademicPeriod::query()->get()->toArray(),
@@ -59,8 +87,8 @@ class CreateBackupAction
                 'subject_groups' => SubjectGroup::query()->get()->toArray(),
                 'subjects' => Subject::query()->get()->toArray(),
                 'subject_grade_levels' => SubjectGradeLevel::query()->get()->toArray(),
-                'classrooms' => Classroom::query()->get()->toArray(),
-                'teaching_assignments' => TeachingAssignment::query()->get()->toArray(),
+                'classrooms' => $classrooms->toArray(),
+                'teaching_assignments' => $assignments->toArray(),
                 'students' => Student::query()->get()->toArray(),
                 'student_enrollments' => StudentEnrollment::query()->get()->toArray(),
                 'student_transfers' => StudentTransfer::query()->get()->toArray(),

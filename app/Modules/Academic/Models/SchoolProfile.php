@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Models;
 
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -70,7 +71,7 @@ class SchoolProfile extends Model
      */
     public static function defaultPrintSettings(?string $schoolType = null): array
     {
-        $isSmp = $schoolType === 'smp';
+        $defaults = EducationLevel::defaultsFor($schoolType);
 
         return [
             'print_logo_left_mode' => 'none',
@@ -78,20 +79,20 @@ class SchoolProfile extends Model
             'print_logo_right_mode' => 'default',
             'print_logo_right_path' => null,
             'print_kop_mode' => 'sync',
-            'print_kop_line1' => $isSmp ? 'YAYASAN / DINAS PENDIDIKAN' : 'KEMENTERIAN AGAMA REPUBLIK INDONESIA',
+            'print_kop_line1' => $defaults['kop_line1'],
             'print_kop_line2' => null,
             'print_kop_line3' => null,
             'print_kop_line4' => null,
             'print_cover_title' => 'LAPORAN HASIL BELAJAR',
-            'print_cover_subtitle' => $isSmp ? 'SEKOLAH MENENGAH PERTAMA (SMP)' : 'MADRASAH TSANAWIYAH (MTs)',
+            'print_cover_subtitle' => $defaults['cover_subtitle'],
             'print_cover_regency' => null,
             'print_cover_province' => null,
             'print_biodata_title' => 'IDENTITAS PESERTA DIDIK',
             'print_grades_title' => 'CAPAIAN HASIL BELAJAR',
             'print_recap_title' => 'REKAP HASIL BELAJAR',
-            'print_phase' => 'D',
+            'print_phase' => $defaults['default_phase'],
             'print_sign_intro' => 'Mengetahui',
-            'print_headmaster_label' => $isSmp ? 'Kepala Sekolah' : 'Kepala Madrasah',
+            'print_headmaster_label' => $defaults['headmaster_title'],
             'print_homeroom_label' => 'Wali Kelas',
             'print_parent_label' => 'Orang Tua/Wali',
             'print_id_prefix' => 'NIP.',
@@ -140,19 +141,19 @@ class SchoolProfile extends Model
     public function resolvedInstitutionLabel(): string
     {
         return self::nullableText($this->institution_label)
-            ?? ($this->school_type === 'smp' ? 'Sekolah' : 'Madrasah');
+            ?? EducationLevel::defaultsFor($this->school_type)['institution_label'];
     }
 
     public function resolvedStudentLabel(): string
     {
         return self::nullableText($this->student_label)
-            ?? ($this->school_type === 'smp' ? 'Siswa' : 'Santri');
+            ?? EducationLevel::defaultsFor($this->school_type)['student_label'];
     }
 
     public function resolvedHeadmasterTitle(): string
     {
         return self::nullableText($this->headmaster_title)
-            ?? ($this->school_type === 'smp' ? 'Kepala Sekolah' : 'Kepala Madrasah');
+            ?? EducationLevel::defaultsFor($this->school_type)['headmaster_title'];
     }
 
     /**

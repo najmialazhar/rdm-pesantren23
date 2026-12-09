@@ -5,6 +5,7 @@ namespace App\Modules\Students\Http\Controllers;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -61,7 +62,7 @@ class DownloadStudentTemplateController
                 ->orderBy('name')
                 ->pluck('name')
                 ->implode(' / ')
-            : 'VII A';
+            : EducationLevel::entryGrade().' A';
 
         $rows = [];
         if ($selectedClassroom !== null) {

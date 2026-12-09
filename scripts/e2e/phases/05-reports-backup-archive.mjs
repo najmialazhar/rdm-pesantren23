@@ -51,12 +51,14 @@ export async function runPhase05ReportsBackupArchive(e2e, state) {
             await e2e.assertUrlIncludes('/beranda');
 
             await e2e.goto('/rapor/status-nilai');
-            const viiAStatusOpt = await e2e.page.locator('select[name="kelas"] option', { hasText: 'VII-A' }).getAttribute('value');
-            await e2e.page.locator('select[name="kelas"]').selectOption(viiAStatusOpt);
-            await Promise.all([
-                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
-                e2e.page.locator('button[type="submit"]:has-text("Tampilkan")').click(),
-            ]);
+            const selectKelasStatus = e2e.page.locator('select[name="kelas"]');
+            const viiAStatusOpt = await selectKelasStatus.locator('option', { hasText: 'VII-A' }).getAttribute('value');
+            if (viiAStatusOpt && (await selectKelasStatus.inputValue()) !== viiAStatusOpt) {
+                await Promise.all([
+                    e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                    selectKelasStatus.selectOption(viiAStatusOpt),
+                ]);
+            }
             await e2e.page.locator('table').first().getByText('Matematika').first().waitFor({ state: 'visible' });
 
             await e2e.goto('/rapor');

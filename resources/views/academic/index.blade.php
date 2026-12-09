@@ -154,11 +154,20 @@
                             </x-ui.button>
                         </div>
                     @else
+                        @php
+                            $activeGrades = \App\Modules\Academic\Support\EducationLevel::currentGrades();
+                            $entryGrade = $activeGrades[0] ?? 'VII';
+                            $graduationGrade = $activeGrades[count($activeGrades) - 1] ?? 'IX';
+                            $promotableGrades = array_slice($activeGrades, 0, -1);
+                            $upperGrades = array_slice($activeGrades, 1);
+                            $promotableLabel = implode(', ', $promotableGrades);
+                            $upperLabel = implode(', ', $upperGrades);
+                        @endphp
                         <form
                             method="POST"
                             action="{{ route('academic.periods.transition') }}"
                             class="space-y-4"
-                            data-confirm="Buka tahun ajaran baru? Santri kelas VII & VIII akan naik tingkat otomatis, kelas IX lulus menjadi Alumni, dan arsip tahun berjalan tetap tersimpan aman."
+                            data-confirm="Buka tahun ajaran baru? Peserta didik kelas {{ $promotableLabel }} akan naik tingkat otomatis, kelas {{ $graduationGrade }} lulus menjadi Alumni, dan arsip tahun berjalan tetap tersimpan aman."
                             data-confirm-title="Buka Tahun Ajaran Baru"
                             data-confirm-label="Ya, Buka Tahun Ajaran"
                             data-confirm-variant="warning"
@@ -198,7 +207,7 @@
                                 <div class="space-y-2">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <p class="text-xs font-semibold text-base-content/75">Penyesuaian Kurikulum & Wali Kelas untuk Tahun Ajaran Baru</p>
-                                        <span class="text-xs text-base-content/60">Kelas VII ke kurikulum bawaan; kelas VIII &amp; IX mewarisi kurikulum angkatan sebelumnya.</span>
+                                        <span class="text-xs text-base-content/60">Kelas {{ $entryGrade }} ke kurikulum bawaan; kelas {{ $upperLabel }} mewarisi kurikulum angkatan sebelumnya.</span>
                                     </div>
                                     <x-ui.table zebra>
                                         <thead>
@@ -212,11 +221,8 @@
                                         </thead>
                                         <tbody>
                                             @foreach ($classrooms as $classroom)
-                                                @php($nextGrade = match ($classroom->grade_level) {
-                                                    'VII' => 'Naik ke VIII',
-                                                    'VIII' => 'Naik ke IX',
-                                                    default => 'Lulus ke Alumni',
-                                                })
+                                                @php($nextLevel = \App\Modules\Academic\Support\EducationLevel::nextGrade((string) $classroom->grade_level))
+                                                @php($nextGrade = $nextLevel !== null ? "Naik ke {$nextLevel}" : 'Lulus ke Alumni')
                                                 @php($suggestedCurriculumId = (int) old("curriculums.{$classroom->id}", $transitionCurriculumDefaults[$classroom->id] ?? $classroom->curriculum_id))
                                                 <tr>
                                                     <td class="font-semibold">{{ $classroom->name }}</td>
@@ -238,9 +244,17 @@
                                                             name="homerooms[{{ $classroom->id }}]"
                                                             size="xs"
                                                             placeholder="Pilih wali kelas (sebelumnya: {{ $classroom->homeroomTeacher?->name ?? 'Belum ada' }})"
+                                                            data-homeroom-select
+                                                            data-homeroom-group="transition"
+                                                            data-classroom-id="{{ $classroom->id }}"
+                                                            data-classroom-name="{{ $classroom->name }}"
                                                         >
                                                             @foreach ($teachers as $teacher)
-                                                                <option value="{{ $teacher->id }}" @selected((int) old("homerooms.{$classroom->id}") === $teacher->id)>
+                                                                <option
+                                                                    value="{{ $teacher->id }}"
+                                                                    data-teacher-name="{{ $teacher->name }}"
+                                                                    @selected((int) old("homerooms.{$classroom->id}") === $teacher->id)
+                                                                >
                                                                     {{ $teacher->name }}
                                                                 </option>
                                                             @endforeach
@@ -308,4 +322,6 @@
             </form>
         </x-ui.modal>
     </div>
+
+    @include('academic.partials.homeroom-unique-select-script')
 </x-layouts::app>

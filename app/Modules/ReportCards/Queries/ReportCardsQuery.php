@@ -8,6 +8,7 @@ use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Support\CompetencyNarrativeBuilder;
@@ -74,12 +75,12 @@ class ReportCardsQuery
             ];
         }
 
-        $classrooms = Classroom::query()
-            ->where('academic_period_id', $activePeriod->id)
-            ->with('homeroomTeacher:id,name,nuptk')
-            ->orderBy('grade_level')
-            ->orderBy('name')
-            ->get();
+        $classrooms = EducationLevel::sortClassrooms(
+            Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->with('homeroomTeacher:id,name,nuptk')
+                ->get(),
+        );
 
         if ($user !== null && ! $this->hasSchoolWideReportAccess($user)) {
             $classrooms = $classrooms->where('homeroom_teacher_id', $user->id)->values();

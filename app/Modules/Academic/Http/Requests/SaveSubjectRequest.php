@@ -4,8 +4,8 @@ namespace App\Modules\Academic\Http\Requests;
 
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
-use App\Modules\Academic\Models\SubjectGradeLevel;
 use App\Modules\Academic\Models\SubjectGroup;
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -55,7 +55,7 @@ class SaveSubjectRequest extends FormRequest
             ],
             'name' => ['required', 'string', 'max:120'],
             'grade_levels' => ['required', 'array', 'min:1'],
-            'grade_levels.*' => ['required', 'string', Rule::in(SubjectGradeLevel::GRADE_ORDER)],
+            'grade_levels.*' => ['required', 'string', Rule::in(EducationLevel::currentGrades())],
             'kkm_by_level' => ['required', 'array'],
             'kkm_by_level.*' => ['nullable', 'integer', 'min:0', 'max:100'],
         ];
@@ -66,13 +66,14 @@ class SaveSubjectRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $selectedLevels = $this->input('grade_levels', []);
             $kkmByLevel = $this->input('kkm_by_level', []);
+            $allowedLevels = EducationLevel::currentGrades();
 
             if (! is_array($selectedLevels)) {
                 return;
             }
 
             foreach ($selectedLevels as $level) {
-                if (! in_array($level, SubjectGradeLevel::GRADE_ORDER, true)) {
+                if (! in_array($level, $allowedLevels, true)) {
                     continue;
                 }
 
@@ -91,15 +92,16 @@ class SaveSubjectRequest extends FormRequest
      */
     public function gradeLevelKkmMap(): array
     {
+        $allowedLevels = EducationLevel::currentGrades();
         $selectedLevels = array_values(array_unique(array_filter(
             (array) $this->validated('grade_levels', []),
-            static fn (mixed $level): bool => in_array($level, SubjectGradeLevel::GRADE_ORDER, true),
+            static fn (mixed $level): bool => in_array($level, $allowedLevels, true),
         )));
 
         $kkmByLevel = (array) $this->validated('kkm_by_level', []);
         $result = [];
 
-        foreach (SubjectGradeLevel::GRADE_ORDER as $level) {
+        foreach ($allowedLevels as $level) {
             if (in_array($level, $selectedLevels, true)) {
                 $result[$level] = (int) ($kkmByLevel[$level] ?? 75);
             }
@@ -120,7 +122,7 @@ class SaveSubjectRequest extends FormRequest
             'name.required' => 'Nama mata pelajaran wajib diisi.',
             'grade_levels.required' => 'Pilih minimal satu tingkat kelas untuk mata pelajaran ini.',
             'grade_levels.min' => 'Pilih minimal satu tingkat kelas untuk mata pelajaran ini.',
-            'grade_levels.*.in' => 'Tingkat harus VII, VIII, atau IX.',
+            'grade_levels.*.in' => 'Tingkat harus salah satu dari: '.EducationLevel::gradesLabel().'.',
             'kkm_by_level.required' => 'Nilai KKM wajib diisi.',
         ];
     }

@@ -1,6 +1,7 @@
 <x-layouts::app title="Alumni & Mutasi Keluar">
     <div class="space-y-4">
-        <x-ui.card title="Arsip Alumni & Santri Mutasi Keluar" subtitle="Gabungan data santri lulus (kelas IX) dan santri keluar/pindah agar arsip nilai tetap terjaga" icon="school">
+        @php($graduationGrade = \App\Modules\Academic\Support\EducationLevel::graduationGrade())
+        <x-ui.card title="Arsip Alumni & Santri Mutasi Keluar" :subtitle="'Gabungan data peserta didik lulus (kelas ' . $graduationGrade . ') dan keluar/pindah agar arsip nilai tetap terjaga'" icon="school">
             <x-slot:actions>
                 <x-ui.button variant="error" size="sm" outline icon="plus" onclick="document.getElementById('modal-mutasi-keluar').showModal()">
                     Catat Mutasi Keluar

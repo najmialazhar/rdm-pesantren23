@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Models;
 
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,7 +45,7 @@ class Subject extends Model
     }
 
     /**
-     * Koleksi konfigurasi tingkat yang terurut (VII, VIII, IX).
+     * Koleksi konfigurasi tingkat yang terurut sesuai jenjang lembaga aktif.
      *
      * @return Collection<int, SubjectGradeLevel>
      */
@@ -55,9 +56,7 @@ class Subject extends Model
             : $this->gradeLevels()->get();
 
         return $levels
-            ->sortBy(static fn (SubjectGradeLevel $item): int => array_search($item->grade_level, SubjectGradeLevel::GRADE_ORDER, true) !== false
-                ? (int) array_search($item->grade_level, SubjectGradeLevel::GRADE_ORDER, true)
-                : 99)
+            ->sortBy(static fn (SubjectGradeLevel $item): int => EducationLevel::gradeRank((string) $item->grade_level))
             ->values();
     }
 

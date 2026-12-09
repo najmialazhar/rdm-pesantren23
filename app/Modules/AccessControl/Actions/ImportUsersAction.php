@@ -11,6 +11,23 @@ use Illuminate\Validation\ValidationException;
 
 class ImportUsersAction
 {
+    /** @var array<int, list<string>> */
+    private const EXPECTED_HEADER_PREFIXES = [
+        0 => ['nama lengkap'],
+        1 => ['alamat email'],
+        2 => ['nuptk'],
+        3 => ['nik'],
+        4 => ['status aktif', 'aktif'],
+    ];
+
+    /** @var array<string, array{label: string, max: int}> */
+    private const STRING_LIMITS = [
+        'name' => ['label' => 'Nama Lengkap', 'max' => 255],
+        'email' => ['label' => 'Alamat Email', 'max' => 255],
+        'nuptk' => ['label' => 'NUPTK', 'max' => 30],
+        'nik' => ['label' => 'NIK', 'max' => 20],
+    ];
+
     public function __construct(private readonly RecordActivityAction $activity) {}
 
     /**
@@ -28,6 +45,8 @@ class ImportUsersAction
                 'excel_file' => 'Header template tidak dikenali. Pastikan menggunakan template Excel resmi Data Guru & Akun.',
             ]);
         }
+
+        $this->assertTemplateHeaderOrder($rows[$headerIdx]);
 
         $dataRows = array_slice($rows, $headerIdx + 1);
         $parsedRows = [];
@@ -50,13 +69,24 @@ class ImportUsersAction
                 ]);
             }
 
-            $parsedRows[] = [
+            $item = [
                 'name' => $name,
                 'email' => $email,
                 'nuptk' => $nuptk,
                 'nik' => $nik,
                 'is_active' => ! in_array($activeRaw, ['TIDAK', 'NONAKTIF', '0', 'NO', 'FALSE'], true),
             ];
+
+            foreach (self::STRING_LIMITS as $field => $meta) {
+                $val = $item[$field];
+                if (is_string($val) && mb_strlen($val) > $meta['max']) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "Baris {$rowNumber}: Kolom {$meta['label']} terlalu panjang (maksimal {$meta['max']} karakter).",
+                    ]);
+                }
+            }
+
+            $parsedRows[] = $item;
         }
 
         if ($parsedRows === []) {
@@ -72,10 +102,23 @@ class ImportUsersAction
             $defaultHash = Hash::make($defaultPassword);
 
             foreach ($parsedRows as $item) {
-                $existing = User::query()
-                    ->where('email', $item['email'])
-                    ->when($item['nuptk'] !== null, static fn ($q) => $q->orWhere('nuptk', $item['nuptk']))
-                    ->first();
+                $byEmail = User::query()->where('email', $item['email'])->first();
+                $byNuptk = $item['nuptk'] !== null ? User::query()->where('nuptk', $item['nuptk'])->first() : null;
+                $byNik = $item['nik'] !== null ? User::query()->where('nik', $item['nik'])->first() : null;
+
+                if ($byEmail !== null && $byNuptk !== null && $byEmail->id !== $byNuptk->id) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "Email '{$item['email']}' dan NUPTK '{$item['nuptk']}' tercatat pada dua akun berbeda.",
+                    ]);
+                }
+
+                $existing = $byEmail ?? $byNuptk;
+
+                if ($byNik !== null && ($existing === null || $byNik->id !== $existing->id)) {
+                    throw ValidationException::withMessages([
+                        'excel_file' => "NIK '{$item['nik']}' sudah terdaftar pada akun lain ({$byNik->name}).",
+                    ]);
+                }
 
                 if ($existing === null) {
                     User::query()->create([
@@ -115,5 +158,33 @@ class ImportUsersAction
         );
 
         return $stats;
+    }
+
+    /**
+     * @param  list<string>  $headerRow
+     */
+    private function assertTemplateHeaderOrder(array $headerRow): void
+    {
+        foreach (self::EXPECTED_HEADER_PREFIXES as $index => $prefixes) {
+            $rawCell = trim((string) ($headerRow[$index] ?? ''));
+            if ($rawCell === '') {
+                continue;
+            }
+
+            $normalized = Str::lower(trim(str_replace('*', '', $rawCell)));
+            $matched = false;
+            foreach ($prefixes as $prefix) {
+                if ($normalized === $prefix || str_starts_with($normalized, $prefix.' ')) {
+                    $matched = true;
+                    break;
+                }
+            }
+
+            if (! $matched) {
+                throw ValidationException::withMessages([
+                    'excel_file' => 'Urutan kolom Excel Data Guru tidak sesuai template resmi pada kolom ke-'.($index + 1)." (ditemukan '{$rawCell}'). Jangan menggeser atau mengubah urutan kolom template.",
+                ]);
+            }
+        }
     }
 }

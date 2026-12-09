@@ -4,8 +4,8 @@ namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
-use App\Modules\Academic\Models\SubjectGradeLevel;
 use App\Modules\Academic\Models\SubjectGroup;
+use App\Modules\Academic\Support\EducationLevel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -94,7 +94,7 @@ class SaveSubjectAction
     private function normalizeGradeLevels(array $gradeLevels): array
     {
         $normalized = [];
-        foreach (SubjectGradeLevel::GRADE_ORDER as $level) {
+        foreach (EducationLevel::currentGrades() as $level) {
             if (array_key_exists($level, $gradeLevels)) {
                 $normalized[$level] = (int) $gradeLevels[$level];
             }

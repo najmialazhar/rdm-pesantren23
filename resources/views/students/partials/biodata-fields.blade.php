@@ -91,7 +91,7 @@
             <x-ui.input label="Sekolah Nama Asal" name="origin_school" :value="old('origin_school', $student?->origin_school)" placeholder="Masukkan nama sekolah/madrasah asal" />
             <x-ui.input label="Tanggal Diterima" name="accepted_date" type="date" :value="old('accepted_date', $student?->accepted_date?->format('Y-m-d'))" />
             <x-ui.select label="Terima di Kelas" name="accepted_grade" placeholder="Pilih tingkat">
-                @foreach (['VII', 'VIII', 'IX'] as $gradeOption)
+                @foreach (\App\Modules\Academic\Support\EducationLevel::currentGrades() as $gradeOption)
                     <option value="{{ $gradeOption }}" @selected(old('accepted_grade', $student?->accepted_grade) === $gradeOption)>Kelas {{ $gradeOption }}</option>
                 @endforeach
             </x-ui.select>

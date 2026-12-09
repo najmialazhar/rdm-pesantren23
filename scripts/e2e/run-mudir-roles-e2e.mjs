@@ -120,9 +120,28 @@ function inspectExistingDatabase(serverEnv, opts) {
         $classStmt->execute([$period['id']]);
         $classrooms = $classStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $fallbackTeacher = $pdo->prepare("SELECT u.id, u.name, u.email FROM users u WHERE u.id NOT IN (?, ?) AND u.is_active = 1 AND u.is_system_superadmin = 0 ORDER BY u.id LIMIT 1");
-        $fallbackTeacher->execute([$mudir['id'], $proktor['id'] ?? 0]);
-        $otherTeacher = $fallbackTeacher->fetch(PDO::FETCH_ASSOC);
+        $fallbackTeachers = $pdo->prepare("
+            SELECT DISTINCT u.id, u.name, u.email
+            FROM users u
+            LEFT JOIN classrooms hc ON hc.homeroom_teacher_id = u.id AND hc.academic_period_id = ?
+            WHERE u.id NOT IN (?, ?) AND u.is_active = 1 AND u.is_system_superadmin = 0
+              AND (hc.id IS NULL OR hc.id IN (
+                SELECT cid FROM (
+                    SELECT id AS cid FROM classrooms WHERE academic_period_id = ? ORDER BY grade_level, name LIMIT 2
+                ) top2
+              ))
+            ORDER BY u.id
+            LIMIT 2
+        ");
+        $fallbackTeachers->execute([$period['id'], $mudir['id'], $proktor['id'] ?? 0, $period['id']]);
+        $otherTeachers = $fallbackTeachers->fetchAll(PDO::FETCH_ASSOC);
+        if (count($otherTeachers) < 2) {
+            $fallbackAny = $pdo->prepare("SELECT u.id, u.name, u.email FROM users u WHERE u.id NOT IN (?, ?) AND u.is_active = 1 AND u.is_system_superadmin = 0 ORDER BY u.id LIMIT 2");
+            $fallbackAny->execute([$mudir['id'], $proktor['id'] ?? 0]);
+            $otherTeachers = $fallbackAny->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $otherTeacher = $otherTeachers[0] ?? null;
+        $secondTeacher = $otherTeachers[1] ?? $otherTeacher;
 
         $subjects = $pdo->query('SELECT id, code, name FROM subjects ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $ekskuls = $pdo->query('SELECT id, name, coordinator_id FROM extracurriculars ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
@@ -146,6 +165,7 @@ function inspectExistingDatabase(serverEnv, opts) {
             'mudir' => $mudir,
             'proktor' => $proktor,
             'otherTeacher' => $otherTeacher,
+            'secondTeacher' => $secondTeacher,
             'classrooms' => $classrooms,
             'subjects' => $subjects,
             'ekskuls' => $ekskuls,
@@ -356,12 +376,11 @@ async function unlockSubjectIfNeeded(e2e, classroomName, subjectName) {
     const selectKelas = e2e.page.locator('select[name="kelas"]');
     const kelasVal = await selectKelas.locator('option', { hasText: classroomName }).first().getAttribute('value');
     if (kelasVal && (await selectKelas.inputValue()) !== kelasVal) {
-        await selectKelas.selectOption(kelasVal);
+        await Promise.all([
+            e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+            selectKelas.selectOption(kelasVal),
+        ]);
     }
-    await Promise.all([
-        e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
-        e2e.page.locator('button[type="submit"]:has-text("Tampilkan")').click(),
-    ]);
     const row = e2e.page.locator('tr', { hasText: subjectName }).first();
     const unlockBtn = row.locator('button:has-text("Buka Kunci")');
     if (await unlockBtn.count()) {
@@ -414,6 +433,7 @@ async function main() {
     const existing = inspectExistingDatabase(serverEnv, opts);
     const mudirUser = existing.mudir;
     const otherTeacher = existing.otherTeacher;
+    const secondTeacher = existing.secondTeacher;
     const classroomsWithStudents = existing.classrooms.filter((c) => Number(c.active_students) > 0);
     const primaryClass = classroomsWithStudents[0] || existing.classrooms[0];
     const secondaryClass = classroomsWithStudents[1] || existing.classrooms.find((c) => c.id !== primaryClass?.id);
@@ -500,8 +520,12 @@ async function main() {
             await e2e.step('Persiapan non-destruktif: pastikan kondisi awal Mudir murni & kelas pembanding siap', async () => {
                 await e2e.login(opts.proktorLogin, opts.proktorPassword);
                 await setMudirAdminRolesViaUi(e2e, mudirUser.name, ['mudir']);
+                await setClassroomHomeroomViaUi(e2e, primaryClass.name, '');
+                await setClassroomHomeroomViaUi(e2e, secondaryClass.name, '');
                 await setClassroomHomeroomViaUi(e2e, primaryClass.name, otherTeacher.name);
-                await setClassroomHomeroomViaUi(e2e, secondaryClass.name, otherTeacher.name);
+                if (secondTeacher && secondTeacher.id !== otherTeacher.id) {
+                    await setClassroomHomeroomViaUi(e2e, secondaryClass.name, secondTeacher.name);
+                }
                 await setSubjectTeacherViaUi(e2e, primaryClass.name, targetSubject.name, otherTeacher.name);
                 await setSubjectTeacherViaUi(e2e, secondaryClass.name, targetSubject.name, otherTeacher.name);
                 await setEkskulCoordinatorViaUi(e2e, targetEkskul.name, otherTeacher.name);

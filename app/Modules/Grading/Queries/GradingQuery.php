@@ -5,6 +5,7 @@ namespace App\Modules\Grading\Queries;
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Models\TermExamScore;
@@ -48,11 +49,22 @@ class GradingQuery
             $assignmentsQuery->where('teacher_id', $user->id);
         }
 
-        $assignments = $assignmentsQuery->get()->sortBy(static fn (TeachingAssignment $item): string => sprintf(
-            '%s-%s',
-            $item->classroom?->name ?? '',
-            $item->subject?->name ?? '',
-        ))->values();
+        $assignments = $assignmentsQuery->get()
+            ->sort(static function (TeachingAssignment $left, TeachingAssignment $right): int {
+                $rankCmp = EducationLevel::gradeRank((string) ($left->classroom?->grade_level ?? ''))
+                    <=> EducationLevel::gradeRank((string) ($right->classroom?->grade_level ?? ''));
+
+                if ($rankCmp !== 0) {
+                    return $rankCmp;
+                }
+
+                $roomCmp = strnatcasecmp((string) ($left->classroom?->name ?? ''), (string) ($right->classroom?->name ?? ''));
+
+                return $roomCmp !== 0
+                    ? $roomCmp
+                    : strnatcasecmp((string) ($left->subject?->name ?? ''), (string) ($right->subject?->name ?? ''));
+            })
+            ->values();
 
         $activeAssignment = null;
         if ($subjectCode !== null && $classroomName !== null) {
