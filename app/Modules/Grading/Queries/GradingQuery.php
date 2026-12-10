@@ -37,6 +37,7 @@ class GradingQuery
                 'assessments' => collect(),
                 'rows' => collect(),
                 'canEdit' => false,
+                'canCancelSubmission' => false,
             ];
         }
 
@@ -82,6 +83,7 @@ class GradingQuery
                 'assessments' => collect(),
                 'rows' => collect(),
                 'canEdit' => false,
+                'canCancelSubmission' => false,
             ];
         }
 
@@ -175,6 +177,10 @@ class GradingQuery
             && $user->can('update', $activeAssignment)
             && $activeAssignment->status !== 'submitted';
 
+        $canCancelSubmission = $user !== null
+            && $user->can('update', $activeAssignment)
+            && $activeAssignment->status === 'submitted';
+
         return [
             'activePeriod' => $activePeriod,
             'activeTab' => $activeTab,
@@ -183,6 +189,7 @@ class GradingQuery
             'assessments' => $assessments,
             'rows' => $rows,
             'canEdit' => $canEdit,
+            'canCancelSubmission' => $canCancelSubmission,
         ];
     }
 }

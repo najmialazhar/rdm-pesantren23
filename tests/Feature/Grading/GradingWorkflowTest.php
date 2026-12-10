@@ -180,3 +180,89 @@ it('menolak kirim nilai jika komponen berbobot masih kosong dan mewarisi bobot d
 
     expect($newAssignment->fresh()->status)->toBe('draft');
 });
+
+it('mengizinkan guru pengampu membatalkan kirim nilai sendiri pada periode aktif namun menolak guru lain dan periode arsip', function () {
+    $this->seed();
+
+    $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $otherGuru = User::query()->where('email', 'fatimah@contoh.test')->firstOrFail();
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+    $fqh = Subject::query()->where('code', 'FQH')->firstOrFail();
+    $s1 = Student::query()->where('nis', '2025001')->firstOrFail();
+
+    $assignment = TeachingAssignment::query()
+        ->where('classroom_id', $c7a->id)
+        ->where('subject_id', $fqh->id)
+        ->firstOrFail();
+
+    $assignment->update(['status' => 'submitted', 'submitted_at' => now()]);
+
+    // Halaman penilaian menampilkan tombol Batal Kirim saat sudah terkirim
+    $this->actingAs($guru)
+        ->get(route('grading.index', ['mapel' => 'FQH', 'kelas' => 'VII A']))
+        ->assertOk()
+        ->assertSee('Batal Kirim')
+        ->assertSee('modal-batal-kirim')
+        ->assertDontSee('modal-kirim-nilai');
+
+    // Guru lain ditolak membatalkan kirim nilai
+    $this->actingAs($otherGuru)
+        ->post(route('grading.cancel-submit', $assignment))
+        ->assertForbidden();
+    expect($assignment->fresh()->status)->toBe('submitted');
+
+    // Guru pengampu membatalkan kirim nilai sendiri
+    $this->actingAs($guru)
+        ->post(route('grading.cancel-submit', $assignment))
+        ->assertRedirect(route('grading.index', ['mapel' => 'FQH', 'kelas' => 'VII A']))
+        ->assertSessionHas('status');
+
+    $refreshed = $assignment->fresh();
+    expect($refreshed->status)->toBe('draft')
+        ->and($refreshed->submitted_at)->toBeNull();
+
+    // Setelah dibatalkan, guru dapat mengedit nilai lagi dan melihat tombol Kirim Nilai
+    $this->actingAs($guru)
+        ->get(route('grading.index', ['mapel' => 'FQH', 'kelas' => 'VII A']))
+        ->assertOk()
+        ->assertSee('Kirim Nilai')
+        ->assertSee('modal-kirim-nilai')
+        ->assertDontSee('Batal Kirim');
+
+    $this->actingAs($guru)
+        ->put(route('grading.sas.save', $assignment), [
+            'action' => 'save',
+            'pas' => [$s1->id => 88],
+        ])
+        ->assertRedirect();
+
+    // Periode non-aktif (arsip) tetap menolak Batal Kirim oleh guru
+    $archivedPeriod = AcademicPeriod::query()->create([
+        'academic_year' => '2024/2025',
+        'semester' => 'genap',
+        'is_active' => false,
+    ]);
+    $archivedRoom = Classroom::query()->create([
+        'academic_period_id' => $archivedPeriod->id,
+        'curriculum_id' => $c7a->curriculum_id,
+        'grade_level' => 'VII',
+        'name' => 'VII A Arsip',
+    ]);
+    $archivedAssignment = TeachingAssignment::query()->create([
+        'academic_period_id' => $archivedPeriod->id,
+        'classroom_id' => $archivedRoom->id,
+        'subject_id' => $fqh->id,
+        'teacher_id' => $guru->id,
+        'weekly_hours' => 2,
+        'weight_nh' => 70,
+        'weight_pts' => 0,
+        'weight_pas' => 30,
+        'status' => 'submitted',
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($guru)
+        ->post(route('grading.cancel-submit', $archivedAssignment))
+        ->assertForbidden();
+    expect($archivedAssignment->fresh()->status)->toBe('submitted');
+});

@@ -68,6 +68,7 @@ use App\Modules\AccessControl\Http\Controllers\SwitchWorkspaceModeController;
 use App\Modules\AccessControl\Http\Controllers\ToggleUserStatusController;
 use App\Modules\AccessControl\Http\Controllers\UpdateOwnPasswordController;
 use App\Modules\AccessControl\Http\Controllers\UpdateUserController;
+use App\Modules\Grading\Http\Controllers\CancelAssignmentSubmissionController;
 use App\Modules\Grading\Http\Controllers\DeleteSumatifAssessmentController;
 use App\Modules\Grading\Http\Controllers\ExportSasExcelController;
 use App\Modules\Grading\Http\Controllers\ExportSumatifExcelController;
@@ -358,6 +359,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/penilaian/{assignment}/kirim', SubmitAssignmentScoresController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.submit');
+    Route::post('/penilaian/{assignment}/batal-kirim', CancelAssignmentSubmissionController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.cancel-submit');
 
     // Tugas Tambahan: Ekstrakurikuler & Wali Kelas
     Route::get('/tugas-tambahan/ekstrakurikuler', ShowExtracurricularDutyController::class)
