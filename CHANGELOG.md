@@ -2,6 +2,19 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.4.0 (2026-12-10)
+
+[Full Changelog](https://github.com/najmialazhar/rdm-pesantren23/compare/v2.3.0...v2.4.0)
+
+### Features
+
+* **grading:** hadirkan dukungan penuh **Ekspor & Impor Excel Sumatif Multi-Sheet format RDM Kemenag** (`SUM 1`, `SUM 2`, dst.) lengkap dengan baris `Nama` TP, `Materi` (ringkasan lingkup materi beserta pembersihan entity HTML), `KKTP` (batas ketercapaian), dan kolom `Nilai` urut abjad santri agar guru dapat menyalin-tempel 2 arah antara RDP dan RDM Kemenag ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+* **grading:** tambahkan tombol **Batal Kirim** mandiri bagi guru pengampu pada halaman **Penilaian** ketika nilai sudah berstatus `Terkirim` pada periode aktif agar perbaikan nilai tidak harus menunggu pembukaan kunci oleh Admin/Proktor ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+
+### Bug Fixes & Improvements
+
+* **excel:** tambah dukungan `readSheets()` dan `buildMultiSheetBinary()` pada `XlsxWorkbook` serta pertahankan kompatibilitas penuh impor format 1-sheet RDP (`.xlsx`/`.csv`) dan opsi `?format=flat` (**Export Ringkas 1 Sheet**) ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+
 ## 2.3.0 (2026-12-10)
 
 [Full Changelog](https://github.com/najmialazhar/rdm-pesantren23/compare/v2.2.0...v2.3.0)
