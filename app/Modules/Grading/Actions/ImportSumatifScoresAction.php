@@ -5,6 +5,7 @@ namespace App\Modules\Grading\Actions;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\SumatifAssessment;
 use App\Modules\Grading\Models\SumatifScore;
+use App\Modules\Grading\Support\RdmSumatifExcelParser;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ class ImportSumatifScoresAction
     public function __construct(private readonly CalculateFinalGradeAction $calculator) {}
 
     /**
-     * Impor nilai harian/sumatif dari template Excel dan hitung ulang RPH serta HPA.
+     * Impor nilai harian/sumatif dari template Excel (1-sheet RDP atau multi-sheet RDM) dan hitung ulang RPH serta HPA.
      */
     public function execute(TeachingAssignment $assignment, string $filePath, ?string $extension): int
     {
@@ -25,28 +26,78 @@ class ImportSumatifScoresAction
             ]);
         }
 
-        $rows = XlsxWorkbook::readRows($filePath, $extension);
-        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NISN', 'Nama Santri']);
+        $sheets = XlsxWorkbook::readSheets($filePath, $extension);
+        $parsedAssessments = RdmSumatifExcelParser::parseWorkbook($sheets);
+        [$studentIdByNisn, $studentIdByNis] = $this->studentLookupMaps($assignment);
 
-        if ($headerIdx === null) {
-            throw ValidationException::withMessages([
-                'excel_file' => 'Header template sumatif tidak dikenali. Gunakan template hasil ekspor halaman ini.',
-            ]);
-        }
+        $assignment->loadMissing(['subject.gradeLevels', 'classroom:id,grade_level']);
+        $defaultKkm = (int) ($assignment->subject?->kkmForGrade($assignment->classroom?->grade_level) ?? 75);
 
-        $headers = $rows[$headerIdx];
-        $scoreHeaders = array_slice($headers, 4);
-        $scoreTitles = array_values(array_filter(
-            array_map(static fn (string $title): string => trim($title), $scoreHeaders),
-            static fn (string $title): bool => $title !== '',
-        ));
+        return DB::transaction(function () use ($assignment, $parsedAssessments, $studentIdByNisn, $studentIdByNis, $defaultKkm): int {
+            $existing = $assignment->sumatifAssessments()->get();
+            $byOrder = $existing->keyBy('sort_order');
+            $byTitle = $existing->keyBy('title');
+            $nextSort = ((int) $existing->max('sort_order')) + 1;
+            $touchedStudents = [];
 
-        if ($scoreTitles === []) {
-            throw ValidationException::withMessages([
-                'excel_file' => 'Tidak ditemukan kolom nilai sumatif setelah kolom L/P.',
-            ]);
-        }
+            foreach ($parsedAssessments as $item) {
+                $assessment = ($item['sort_order'] !== null ? $byOrder->get($item['sort_order']) : null)
+                    ?? $byTitle->get($item['title']);
 
+                if ($assessment === null) {
+                    $sortOrder = $item['sort_order'] ?? $nextSort++;
+                    $assessment = SumatifAssessment::query()->create([
+                        'teaching_assignment_id' => $assignment->id,
+                        'title' => $item['title'],
+                        'material_summary' => $item['material_summary'],
+                        'threshold_score' => $item['threshold_score'] ?? ($item['sort_order'] !== null ? $defaultKkm : null),
+                        'sort_order' => $sortOrder,
+                    ]);
+                } else {
+                    $updates = array_filter([
+                        'material_summary' => $item['material_summary'],
+                        'threshold_score' => $item['threshold_score'],
+                    ], static fn ($value): bool => $value !== null);
+
+                    if ($updates !== []) {
+                        $assessment->update($updates);
+                    }
+                }
+
+                $byOrder->put($assessment->sort_order, $assessment);
+                $byTitle->put($assessment->title, $assessment);
+
+                foreach ($item['entries'] as $entry) {
+                    $studentId = $this->resolveStudentId($entry['nisn'], $entry['nis'], $studentIdByNisn, $studentIdByNis);
+                    if ($studentId === null || $entry['score'] === null) {
+                        continue;
+                    }
+
+                    SumatifScore::query()->updateOrCreate(
+                        [
+                            'sumatif_assessment_id' => $assessment->id,
+                            'student_id' => $studentId,
+                        ],
+                        [
+                            'score' => $entry['score'],
+                        ],
+                    );
+
+                    $touchedStudents[$studentId] = true;
+                }
+            }
+
+            $this->calculator->execute($assignment);
+
+            return count($touchedStudents);
+        });
+    }
+
+    /**
+     * @return array{0: array<string, int>, 1: array<string, int>}
+     */
+    private function studentLookupMaps(TeachingAssignment $assignment): array
+    {
         $enrollments = StudentEnrollment::query()
             ->where('academic_period_id', $assignment->academic_period_id)
             ->where('classroom_id', $assignment->classroom_id)
@@ -57,88 +108,38 @@ class ImportSumatifScoresAction
         $studentIdByNisn = [];
         $studentIdByNis = [];
         foreach ($enrollments as $enrollment) {
-            if ($enrollment->student !== null) {
-                $nisn = trim((string) ($enrollment->student->nisn ?? ''));
-                if ($nisn !== '') {
-                    $studentIdByNisn[$nisn] = $enrollment->student_id;
-                }
+            if ($enrollment->student === null) {
+                continue;
+            }
 
-                $nis = trim((string) ($enrollment->student->nis ?? ''));
-                if ($nis !== '') {
-                    $studentIdByNis[$nis] = $enrollment->student_id;
-                }
+            $nisn = trim((string) ($enrollment->student->nisn ?? ''));
+            if ($nisn !== '') {
+                $studentIdByNisn[$nisn] = $enrollment->student_id;
+            }
+
+            $nis = trim((string) ($enrollment->student->nis ?? ''));
+            if ($nis !== '') {
+                $studentIdByNis[$nis] = $enrollment->student_id;
             }
         }
 
-        $dataRows = array_slice($rows, $headerIdx + 1);
+        return [$studentIdByNisn, $studentIdByNis];
+    }
 
-        return DB::transaction(function () use ($assignment, $scoreHeaders, $studentIdByNisn, $studentIdByNis, $dataRows, $headerIdx): int {
-            $existingAssessments = $assignment->sumatifAssessments()->get()->keyBy('title');
-            $nextSort = ((int) $existingAssessments->max('sort_order')) + 1;
-            $columnAssessmentIds = [];
+    /**
+     * @param  array<string, int>  $studentIdByNisn
+     * @param  array<string, int>  $studentIdByNis
+     */
+    private function resolveStudentId(string $nisn, string $nis, array $studentIdByNisn, array $studentIdByNis): ?int
+    {
+        if ($nisn !== '' && isset($studentIdByNisn[$nisn])) {
+            return $studentIdByNisn[$nisn];
+        }
 
-            foreach ($scoreHeaders as $offset => $rawTitle) {
-                $title = trim($rawTitle);
-                if ($title === '') {
-                    continue;
-                }
+        if ($nis !== '' && isset($studentIdByNis[$nis])) {
+            return $studentIdByNis[$nis];
+        }
 
-                $assessment = $existingAssessments->get($title);
-                if ($assessment === null) {
-                    $assessment = SumatifAssessment::query()->create([
-                        'teaching_assignment_id' => $assignment->id,
-                        'title' => $title,
-                        'sort_order' => $nextSort++,
-                    ]);
-                    $existingAssessments->put($title, $assessment);
-                }
-
-                $columnAssessmentIds[$offset + 4] = $assessment->id;
-            }
-
-            $updatedStudents = 0;
-
-            foreach ($dataRows as $rowOffset => $row) {
-                $rowNumber = $headerIdx + $rowOffset + 2;
-                $nis = trim((string) ($row[0] ?? ''));
-                $nisn = trim((string) ($row[1] ?? ''));
-                $studentId = ($nisn !== '' && isset($studentIdByNisn[$nisn]))
-                    ? $studentIdByNisn[$nisn]
-                    : (($nis !== '' && isset($studentIdByNis[$nis])) ? $studentIdByNis[$nis] : null);
-
-                if ($studentId === null) {
-                    continue;
-                }
-
-                foreach ($columnAssessmentIds as $colIdx => $assessmentId) {
-                    $rawScore = trim((string) ($row[$colIdx] ?? ''));
-                    if ($rawScore === '') {
-                        continue;
-                    }
-
-                    if (! is_numeric($rawScore) || (int) round((float) $rawScore) < 0 || (int) round((float) $rawScore) > 100) {
-                        throw ValidationException::withMessages([
-                            'excel_file' => "Baris {$rowNumber}: Nilai '{$rawScore}' harus antara 0 dan 100.",
-                        ]);
-                    }
-
-                    SumatifScore::query()->updateOrCreate(
-                        [
-                            'sumatif_assessment_id' => $assessmentId,
-                            'student_id' => $studentId,
-                        ],
-                        [
-                            'score' => (int) round((float) $rawScore),
-                        ],
-                    );
-                }
-
-                $updatedStudents++;
-            }
-
-            $this->calculator->execute($assignment);
-
-            return $updatedStudents;
-        });
+        return null;
     }
 }

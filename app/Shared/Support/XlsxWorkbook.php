@@ -35,6 +35,31 @@ class XlsxWorkbook
             textColumns: $textColumns,
         );
 
+        return self::streamXlsxResponse($filename, $binary);
+    }
+
+    /**
+     * Unduh file `.xlsx` multi-sheet.
+     *
+     * @param  list<array{
+     *     name: string,
+     *     rawRows?: list<list<string|int|float|null>>,
+     *     headerRowIndex?: int,
+     *     textColumns?: list<int>,
+     *     title?: string,
+     *     subtitle?: string,
+     *     headers?: list<string>,
+     *     rows?: list<list<string|int|float|null>>,
+     *     emptyBorderedRows?: int,
+     * }>  $sheets
+     */
+    public static function downloadMultiSheet(string $filename, array $sheets): StreamedResponse
+    {
+        return self::streamXlsxResponse($filename, self::buildMultiSheetBinary($sheets));
+    }
+
+    private static function streamXlsxResponse(string $filename, string $binary): StreamedResponse
+    {
         return response()->streamDownload(static function () use ($binary): void {
             echo $binary;
         }, $filename, [
@@ -57,6 +82,40 @@ class XlsxWorkbook
         int $emptyBorderedRows = 25,
         array $textColumns = [],
     ): string {
+        return self::buildMultiSheetBinary([
+            [
+                'name' => 'Data RDM',
+                'title' => $title,
+                'subtitle' => $subtitle,
+                'headers' => $headers,
+                'rows' => $rows,
+                'emptyBorderedRows' => $emptyBorderedRows,
+                'textColumns' => $textColumns,
+            ],
+        ]);
+    }
+
+    /**
+     * Hasilkan konten biner `.xlsx` valid dengan satu atau banyak lembar kerja.
+     *
+     * @param  list<array{
+     *     name: string,
+     *     rawRows?: list<list<string|int|float|null>>,
+     *     headerRowIndex?: int,
+     *     textColumns?: list<int>,
+     *     title?: string,
+     *     subtitle?: string,
+     *     headers?: list<string>,
+     *     rows?: list<list<string|int|float|null>>,
+     *     emptyBorderedRows?: int,
+     * }>  $sheets
+     */
+    public static function buildMultiSheetBinary(array $sheets): string
+    {
+        if ($sheets === []) {
+            throw new RuntimeException('Minimal harus ada satu lembar kerja Excel.');
+        }
+
         $tempPath = tempnam(sys_get_temp_dir(), 'rdm_xlsx_');
         if ($tempPath === false) {
             throw new RuntimeException('Gagal membuat file sementara untuk Excel.');
@@ -68,19 +127,38 @@ class XlsxWorkbook
             throw new RuntimeException('Gagal menginisialisasi arsip `.xlsx`.');
         }
 
-        $zip->addFromString('[Content_Types].xml', self::contentTypesXml());
-        $zip->addFromString('_rels/.rels', self::rootRelsXml());
-        $zip->addFromString('xl/workbook.xml', self::workbookXml());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml());
-        $zip->addFromString('xl/styles.xml', self::stylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::worksheetXml(
-            title: $title,
-            subtitle: $subtitle,
-            headers: $headers,
-            rows: $rows,
-            emptyBorderedRows: $emptyBorderedRows,
-            textColumns: $textColumns,
+        $sheetNames = self::uniqueSheetNames(array_map(
+            static fn (array $sheet): string => (string) ($sheet['name'] ?? 'Sheet'),
+            $sheets,
         ));
+        $sheetCount = count($sheets);
+
+        $zip->addFromString('[Content_Types].xml', self::contentTypesXml($sheetCount));
+        $zip->addFromString('_rels/.rels', self::rootRelsXml());
+        $zip->addFromString('xl/workbook.xml', self::workbookXml($sheetNames));
+        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRelsXml($sheetCount));
+        $zip->addFromString('xl/styles.xml', self::stylesXml());
+
+        foreach ($sheets as $idx => $sheet) {
+            $sheetIndex = $idx + 1;
+            $xml = isset($sheet['rawRows'])
+                ? self::rawWorksheetXml(
+                    rawRows: $sheet['rawRows'],
+                    headerRowIndex: $sheet['headerRowIndex'] ?? null,
+                    textColumns: $sheet['textColumns'] ?? [],
+                )
+                : self::worksheetXml(
+                    title: (string) ($sheet['title'] ?? ''),
+                    subtitle: (string) ($sheet['subtitle'] ?? ''),
+                    headers: $sheet['headers'] ?? [],
+                    rows: $sheet['rows'] ?? [],
+                    emptyBorderedRows: (int) ($sheet['emptyBorderedRows'] ?? 25),
+                    textColumns: $sheet['textColumns'] ?? [],
+                );
+
+            $zip->addFromString("xl/worksheets/sheet{$sheetIndex}.xml", $xml);
+        }
+
         $zip->close();
 
         $content = file_get_contents($tempPath);
@@ -100,12 +178,27 @@ class XlsxWorkbook
      */
     public static function readRows(string $filePath, ?string $extension = null): array
     {
+        $sheets = self::readSheets($filePath, $extension);
+
+        return $sheets[0]['rows'] ?? [];
+    }
+
+    /**
+     * Baca seluruh lembar kerja dari file `.xlsx` atau `.csv` beserta nama tab sheet-nya.
+     *
+     * @return list<array{name: string, rows: list<list<string>>}>
+     */
+    public static function readSheets(string $filePath, ?string $extension = null): array
+    {
         $ext = strtolower($extension ?? pathinfo($filePath, PATHINFO_EXTENSION));
         if ($ext === 'csv' || $ext === 'txt') {
-            return self::readCsvRows($filePath);
+            return [[
+                'name' => 'Sheet1',
+                'rows' => self::readCsvRows($filePath),
+            ]];
         }
 
-        return self::readXlsxRows($filePath);
+        return self::readXlsxSheets($filePath);
     }
 
     /**
@@ -187,9 +280,9 @@ class XlsxWorkbook
     }
 
     /**
-     * @return list<list<string>>
+     * @return list<array{name: string, rows: list<list<string>>}>
      */
-    private static function readXlsxRows(string $filePath): array
+    private static function readXlsxSheets(string $filePath): array
     {
         if ($filePath === '' || ! is_file($filePath)) {
             throw new RuntimeException('File Excel `.xlsx` tidak ditemukan atau tidak dapat dibaca.');
@@ -200,32 +293,116 @@ class XlsxWorkbook
             throw new RuntimeException('File Excel `.xlsx` tidak dapat dibuka atau rusak.');
         }
 
+        $sharedStrings = self::readSharedStrings($zip);
+        $sheetDescriptors = self::resolveWorkbookSheetDescriptors($zip);
+
+        $sheets = [];
+        foreach ($sheetDescriptors as $descriptor) {
+            $sheetXml = $zip->getFromName($descriptor['path']);
+            if (! is_string($sheetXml)) {
+                continue;
+            }
+
+            $sheets[] = [
+                'name' => $descriptor['name'],
+                'rows' => self::parseWorksheetXml($sheetXml, $sharedStrings),
+            ];
+        }
+
+        $zip->close();
+
+        if ($sheets === []) {
+            throw new RuntimeException('Lembar kerja utama (sheet1) tidak ditemukan di dalam file Excel.');
+        }
+
+        return $sheets;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function readSharedStrings(ZipArchive $zip): array
+    {
         $sharedStrings = [];
         $sharedStringsXml = $zip->getFromName('xl/sharedStrings.xml');
-        if (is_string($sharedStringsXml)) {
-            $sst = @simplexml_load_string($sharedStringsXml);
-            if ($sst instanceof SimpleXMLElement) {
-                foreach ($sst->si as $si) {
-                    if (isset($si->t)) {
-                        $sharedStrings[] = (string) $si->t;
-                    } else {
-                        $parts = [];
-                        foreach ($si->r as $run) {
-                            $parts[] = (string) $run->t;
-                        }
-                        $sharedStrings[] = implode('', $parts);
+        if (! is_string($sharedStringsXml)) {
+            return $sharedStrings;
+        }
+
+        $sst = @simplexml_load_string($sharedStringsXml);
+        if (! $sst instanceof SimpleXMLElement) {
+            return $sharedStrings;
+        }
+
+        foreach ($sst->si as $si) {
+            if (isset($si->t)) {
+                $sharedStrings[] = (string) $si->t;
+            } else {
+                $parts = [];
+                foreach ($si->r as $run) {
+                    $parts[] = (string) $run->t;
+                }
+                $sharedStrings[] = implode('', $parts);
+            }
+        }
+
+        return $sharedStrings;
+    }
+
+    /**
+     * @return list<array{name: string, path: string}>
+     */
+    private static function resolveWorkbookSheetDescriptors(ZipArchive $zip): array
+    {
+        $relsMap = [];
+        $relsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+        if (is_string($relsXml)) {
+            $rels = @simplexml_load_string($relsXml);
+            if ($rels instanceof SimpleXMLElement) {
+                foreach ($rels->Relationship as $rel) {
+                    $id = (string) ($rel['Id'] ?? '');
+                    $target = ltrim((string) ($rel['Target'] ?? ''), '/');
+                    if ($id !== '' && $target !== '') {
+                        $relsMap[$id] = str_starts_with($target, 'xl/') ? $target : 'xl/'.$target;
                     }
                 }
             }
         }
 
-        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
-        $zip->close();
+        $descriptors = [];
+        $workbookXml = $zip->getFromName('xl/workbook.xml');
+        if (is_string($workbookXml)) {
+            $wb = @simplexml_load_string($workbookXml);
+            if ($wb instanceof SimpleXMLElement && isset($wb->sheets->sheet)) {
+                $fallbackIndex = 1;
+                foreach ($wb->sheets->sheet as $sheetEl) {
+                    $name = trim((string) ($sheetEl['name'] ?? ''));
+                    if ($name === '') {
+                        $name = 'Sheet'.$fallbackIndex;
+                    }
 
-        if (! is_string($sheetXml)) {
-            throw new RuntimeException('Lembar kerja utama (sheet1) tidak ditemukan di dalam file Excel.');
+                    $rAttrs = $sheetEl->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships');
+                    $relId = (string) ($rAttrs['id'] ?? '');
+                    $path = $relsMap[$relId] ?? "xl/worksheets/sheet{$fallbackIndex}.xml";
+                    $descriptors[] = ['name' => $name, 'path' => $path];
+                    $fallbackIndex++;
+                }
+            }
         }
 
+        if ($descriptors === []) {
+            $descriptors[] = ['name' => 'Sheet1', 'path' => 'xl/worksheets/sheet1.xml'];
+        }
+
+        return $descriptors;
+    }
+
+    /**
+     * @param  list<string>  $sharedStrings
+     * @return list<list<string>>
+     */
+    private static function parseWorksheetXml(string $sheetXml, array $sharedStrings): array
+    {
         $sheet = @simplexml_load_string($sheetXml);
         if (! $sheet instanceof SimpleXMLElement || ! isset($sheet->sheetData)) {
             throw new RuntimeException('Struktur XML lembar kerja Excel tidak valid.');
@@ -571,15 +748,140 @@ class XlsxWorkbook
 XML;
     }
 
-    private static function contentTypesXml(): string
+    /**
+     * Buat XML lembar kerja dengan baris kustom (mendukung metadata atas tabel seperti format RDM).
+     *
+     * @param  list<list<string|int|float|null>>  $rawRows
+     * @param  list<int>  $textColumns
+     */
+    private static function rawWorksheetXml(
+        array $rawRows,
+        ?int $headerRowIndex,
+        array $textColumns,
+    ): string {
+        $colCount = 1;
+        foreach ($rawRows as $row) {
+            $colCount = max($colCount, count($row));
+        }
+
+        $writer = new XMLWriter;
+        $writer->openMemory();
+        $writer->startDocument('1.0', 'UTF-8', 'yes');
+
+        $writer->startElement('worksheet');
+        $writer->writeAttribute('xmlns', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+
+        if ($headerRowIndex !== null && $headerRowIndex >= 0) {
+            $splitRow = $headerRowIndex + 1;
+            $writer->startElement('sheetViews');
+            $writer->startElement('sheetView');
+            $writer->writeAttribute('workbookViewId', '0');
+            $writer->startElement('pane');
+            $writer->writeAttribute('ySplit', (string) $splitRow);
+            $writer->writeAttribute('topLeftCell', 'A'.($splitRow + 1));
+            $writer->writeAttribute('activePane', 'bottomLeft');
+            $writer->writeAttribute('state', 'frozen');
+            $writer->endElement();
+            $writer->endElement();
+            $writer->endElement();
+        }
+
+        $writer->startElement('cols');
+        for ($c = 0; $c < $colCount; $c++) {
+            $maxLen = 6;
+            foreach ($rawRows as $rIdx => $r) {
+                if ($rIdx === 0) {
+                    continue;
+                }
+                $cellVal = (string) ($r[$c] ?? '');
+                $maxLen = max($maxLen, mb_strlen($cellVal));
+            }
+            $width = min(44, max(10, $maxLen + 4));
+
+            $writer->startElement('col');
+            $writer->writeAttribute('min', (string) ($c + 1));
+            $writer->writeAttribute('max', (string) ($c + 1));
+            $writer->writeAttribute('width', (string) $width);
+            $writer->writeAttribute('customWidth', '1');
+            $writer->endElement();
+        }
+        $writer->endElement();
+
+        $writer->startElement('sheetData');
+
+        foreach ($rawRows as $rowIndex => $rowValues) {
+            $excelRowNumber = $rowIndex + 1;
+            if ($rowIndex === 0) {
+                self::writeInlineStringRow($writer, $excelRowNumber, 24, array_map(static fn ($v): string => (string) ($v ?? ''), $rowValues), 1);
+            } elseif ($headerRowIndex !== null && $rowIndex === $headerRowIndex) {
+                $padded = array_pad(array_map(static fn ($v): string => (string) ($v ?? ''), $rowValues), $colCount, '');
+                self::writeInlineStringRow($writer, $excelRowNumber, 26, $padded, 3);
+            } elseif ($headerRowIndex !== null && $rowIndex > $headerRowIndex) {
+                self::writeDataRow($writer, $excelRowNumber, $colCount, $rowValues, $textColumns);
+            } else {
+                self::writeRawMetaRow($writer, $excelRowNumber, $colCount, $rowValues, $textColumns);
+            }
+        }
+
+        $writer->endElement();
+        $writer->endElement();
+        $writer->endDocument();
+
+        return $writer->outputMemory();
+    }
+
+    /**
+     * @param  list<string|int|float|null>  $values
+     * @param  list<int>  $textColumns
+     */
+    private static function writeRawMetaRow(
+        XMLWriter $writer,
+        int $rowNumber,
+        int $colCount,
+        array $values,
+        array $textColumns,
+    ): void {
+        $writer->startElement('row');
+        $writer->writeAttribute('r', (string) $rowNumber);
+        $writer->writeAttribute('ht', '20');
+        $writer->writeAttribute('customHeight', '1');
+
+        for ($c = 0; $c < $colCount; $c++) {
+            $raw = $values[$c] ?? null;
+            $writer->startElement('c');
+            $writer->writeAttribute('r', self::columnLetter($c).$rowNumber);
+            $writer->writeAttribute('s', in_array($c, $textColumns, true) ? '5' : '0');
+
+            if ($raw !== null && $raw !== '') {
+                if (! in_array($c, $textColumns, true) && (is_int($raw) || is_float($raw))) {
+                    $writer->writeElement('v', (string) $raw);
+                } else {
+                    $writer->writeAttribute('t', 'inlineStr');
+                    $writer->startElement('is');
+                    $writer->writeElement('t', self::sanitizeXmlText((string) $raw));
+                    $writer->endElement();
+                }
+            }
+
+            $writer->endElement();
+        }
+
+        $writer->endElement();
+    }
+
+    private static function contentTypesXml(int $sheetCount = 1): string
     {
-        return <<<'XML'
+        $overrides = '';
+        for ($i = 1; $i <= $sheetCount; $i++) {
+            $overrides .= "\n    <Override PartName=\"/xl/worksheets/sheet{$i}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>";
+        }
+
+        return <<<XML
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
     <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
     <Default Extension="xml" ContentType="application/xml"/>
-    <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-    <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+    <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>{$overrides}
     <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>
 XML;
@@ -595,26 +897,73 @@ XML;
 XML;
     }
 
-    private static function workbookXml(): string
+    /**
+     * @param  list<string>  $sheetNames
+     */
+    private static function workbookXml(array $sheetNames = ['Data RDM']): string
     {
-        return <<<'XML'
+        $sheetTags = '';
+        foreach ($sheetNames as $idx => $name) {
+            $sheetId = $idx + 1;
+            $escaped = htmlspecialchars($name, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $sheetTags .= "\n        <sheet name=\"{$escaped}\" sheetId=\"{$sheetId}\" r:id=\"rId{$sheetId}\"/>";
+        }
+
+        return <<<XML
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-    <sheets>
-        <sheet name="Data RDM" sheetId="1" r:id="rId1"/>
+    <sheets>{$sheetTags}
     </sheets>
 </workbook>
 XML;
     }
 
-    private static function workbookRelsXml(): string
+    private static function workbookRelsXml(int $sheetCount = 1): string
     {
-        return <<<'XML'
+        $rels = '';
+        for ($i = 1; $i <= $sheetCount; $i++) {
+            $rels .= "\n    <Relationship Id=\"rId{$i}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{$i}.xml\"/>";
+        }
+        $stylesId = $sheetCount + 1;
+
+        return <<<XML
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-    <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-    <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{$rels}
+    <Relationship Id="rId{$stylesId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>
 XML;
+    }
+
+    /**
+     * @param  list<string>  $rawNames
+     * @return list<string>
+     */
+    private static function uniqueSheetNames(array $rawNames): array
+    {
+        $used = [];
+        $result = [];
+
+        foreach ($rawNames as $index => $rawName) {
+            $cleaned = preg_replace('/[\\\\\/\?\*\[\]:]+/', ' ', trim($rawName)) ?? '';
+            $cleaned = trim($cleaned);
+            if ($cleaned === '') {
+                $cleaned = 'Sheet'.($index + 1);
+            }
+
+            $base = mb_substr($cleaned, 0, 31);
+            $candidate = $base;
+            $suffix = 2;
+
+            while (in_array(mb_strtolower($candidate), $used, true)) {
+                $tag = ' '.$suffix;
+                $candidate = mb_substr($base, 0, 31 - mb_strlen($tag)).$tag;
+                $suffix++;
+            }
+
+            $used[] = mb_strtolower($candidate);
+            $result[] = $candidate;
+        }
+
+        return $result;
     }
 }

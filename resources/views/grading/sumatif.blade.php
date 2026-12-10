@@ -61,6 +61,12 @@
                                     </a>
                                 </li>
                                 <li>
+                                    <a href="{{ route('grading.sumatif.export', [$activeAssignment, 'format' => 'flat']) }}">
+                                        <x-ui.icon name="download" class="h-3.5 w-3.5" />
+                                        Export Ringkas (1 Sheet)
+                                    </a>
+                                </li>
+                                <li>
                                     <x-ui.button
                                         type="button"
                                         variant="ghost"
@@ -378,7 +384,7 @@
                 <form method="POST" action="{{ route('grading.sumatif.import', $activeAssignment) }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <x-ui.alert variant="info">
-                        Unduh template Excel terlebih dahulu agar NISN santri dan kolom Sumatif terpasang rapi. Kolom sumatif baru pada Excel akan dibuat otomatis saat impor.
+                        Unduh template Excel terlebih dahulu agar NISN santri dan lembar TP (SUM 1..N) terpasang rapi. Mendukung file multi-sheet format RDM (beserta Materi dan KKTP) maupun file 1-sheet (.xlsx / .csv).
                     </x-ui.alert>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200/40 p-3">
