@@ -58,12 +58,20 @@
                             <x-ui.button variant="success" size="sm" icon="check_circle" onclick="document.getElementById('modal-kirim-nilai').showModal()">
                                 Kirim Nilai
                             </x-ui.button>
+                        @elseif ($canCancelSubmission ?? false)
+                            <x-ui.button variant="warning" size="sm" outline icon="arrow_left" onclick="document.getElementById('modal-batal-kirim').showModal()">
+                                Batal Kirim
+                            </x-ui.button>
                         @endif
                     </x-slot:actions>
 
                     @if ($activeAssignment->status === 'submitted')
                         <x-ui.alert variant="info">
-                            Nilai sudah dikirim dan dikunci. Untuk mengubah nilai, minta Wali Kelas atau Proktor membuka kunci pada menu Status Nilai.
+                            @if ($canCancelSubmission ?? false)
+                                Nilai sudah dikirim dan dikunci. Klik <strong>Batal Kirim</strong> jika Anda perlu membuka kembali kunci untuk mengubah nilai.
+                            @else
+                                Nilai sudah dikirim dan dikunci. Untuk mengubah nilai, minta Wali Kelas atau Proktor membuka kunci pada menu Status Nilai.
+                            @endif
                         </x-ui.alert>
                     @endif
 
@@ -178,18 +186,35 @@
                     </form>
                 </x-ui.modal>
 
-                <x-ui.modal id="modal-kirim-nilai" title="Konfirmasi Kirim & Kunci Nilai">
-                    <form method="POST" action="{{ route('grading.submit', $activeAssignment) }}" class="space-y-4">
-                        @csrf
-                        <p class="text-sm text-base-content/80">
-                            Setelah dikirim, nilai mata pelajaran <strong>{{ $activeAssignment->subject?->name }}</strong> untuk rombel <strong>{{ $activeAssignment->classroom?->name }}</strong> akan berstatus terkirim dan langsung terbaca oleh Wali Kelas.
-                        </p>
-                        <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
-                            <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-kirim-nilai').close()">Batal</x-ui.button>
-                            <x-ui.button type="submit" variant="success">Ya, Kirim Nilai</x-ui.button>
-                        </div>
-                    </form>
-                </x-ui.modal>
+                @if ($canEdit)
+                    <x-ui.modal id="modal-kirim-nilai" title="Konfirmasi Kirim & Kunci Nilai">
+                        <form method="POST" action="{{ route('grading.submit', $activeAssignment) }}" class="space-y-4">
+                            @csrf
+                            <p class="text-sm text-base-content/80">
+                                Setelah dikirim, nilai mata pelajaran <strong>{{ $activeAssignment->subject?->name }}</strong> untuk rombel <strong>{{ $activeAssignment->classroom?->name }}</strong> akan berstatus terkirim dan langsung terbaca oleh Wali Kelas.
+                            </p>
+                            <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
+                                <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-kirim-nilai').close()">Batal</x-ui.button>
+                                <x-ui.button type="submit" variant="success">Ya, Kirim Nilai</x-ui.button>
+                            </div>
+                        </form>
+                    </x-ui.modal>
+                @endif
+
+                @if ($canCancelSubmission ?? false)
+                    <x-ui.modal id="modal-batal-kirim" title="Konfirmasi Batal Kirim Nilai">
+                        <form method="POST" action="{{ route('grading.cancel-submit', $activeAssignment) }}" class="space-y-4">
+                            @csrf
+                            <p class="text-sm text-base-content/80">
+                                Status pengiriman nilai <strong>{{ $activeAssignment->subject?->name }}</strong> untuk rombel <strong>{{ $activeAssignment->classroom?->name }}</strong> akan dikembalikan ke draf sehingga Anda dapat mengubah bobot maupun nilai kembali.
+                            </p>
+                            <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
+                                <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-batal-kirim').close()">Tutup</x-ui.button>
+                                <x-ui.button type="submit" variant="warning">Ya, Batal Kirim</x-ui.button>
+                            </div>
+                        </form>
+                    </x-ui.modal>
+                @endif
             @endif
         @endif
     </div>
