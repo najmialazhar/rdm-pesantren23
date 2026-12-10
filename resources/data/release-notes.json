@@ -1,5 +1,17 @@
 [
     {
+        "version": "2.4.0",
+        "date": "2026-12-10",
+        "summary": "Sinkronisasi Excel Sumatif Format RDM Kemenag (Multi-Sheet) & Fitur Batal Kirim Nilai oleh Guru",
+        "changed": [
+            "Menyesuaikan ekspor dan impor Excel nilai Sumatif agar mendukung format multi-sheet RDM Kemenag (SUM 1, SUM 2, dst.) lengkap dengan nomor TP, Ringkasan Materi, KKTP (batas ketercapaian), serta daftar nilai santri urut abjad sehingga guru mudah menyalin atau mengimpor nilai dua arah antara RDP dan RDM (#160).",
+            "Menambahkan tombol Batal Kirim langsung pada halaman Penilaian untuk guru pengampu yang sudah mengirim nilai pada periode aktif, sehingga revisi nilai dapat dilakukan mandiri tanpa perlu meminta pembukaan kunci ke Admin/Proktor (#160)."
+        ],
+        "improvements": [
+            "Menyediakan opsi Export Ringkas (1 Sheet) di dropdown Excel Sumatif serta tetap mendukung penuh impor file format 1-sheet (.xlsx/.csv) sebelumnya dan otomatis melewati sheet kosong pada template multi-sheet RDM (#160)."
+        ]
+    },
+    {
         "version": "2.3.0",
         "date": "2026-12-10",
         "summary": "Dukungan Semua Jenjang (SD/MI, SMP/MTs, SMA/MA/SMK), Aturan 1 Wali Kelas, Pengamanan Impor & Cetak Rapor Maksimal 2 Halaman",

@@ -31,7 +31,7 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee('Peningkatan')
         ->assertSee('Minor Update')
         ->assertSee('Major Update')
-        ->assertSee('Pra-Rilis')
+        ->assertSee('Patch')
         ->assertSee('Riwayat Pembaruan Sebelumnya (5 Versi Terakhir)')
         ->assertDontSee('Kontributor:')
         ->assertSee($releaseData['previousReleases'][0]['version'])
