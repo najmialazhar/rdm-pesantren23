@@ -33,14 +33,14 @@
         <input id="rdm-sidebar" type="checkbox" class="drawer-toggle" />
 
         <div class="drawer-content flex min-h-screen flex-col">
-            <header class="navbar sticky top-0 z-20 min-h-14 border-b border-base-300 bg-base-100 px-4 lg:px-6">
-                <div class="flex flex-1 items-center gap-3">
+            <header class="navbar sticky top-0 z-20 min-h-14 gap-3 border-b border-base-300 bg-base-100 px-4 lg:px-6">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
                     <label for="rdm-sidebar" class="btn btn-ghost btn-sm btn-square border border-base-300 lg:hidden" aria-label="Buka menu navigasi">
                         <x-ui.icon name="menu" class="h-5 w-5" />
                     </label>
                     <h1 class="text-base font-semibold tracking-tight text-base-content">{{ $pageTitle }}</h1>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex min-w-0 flex-wrap items-center justify-end gap-2.5">
                     @if ($canSwitchMode)
                         <div class="flex items-center rounded-field border border-base-300 rdm-surface-low p-0.5">
                             <form method="POST" action="{{ route('workspace-mode.store') }}">
@@ -68,20 +68,20 @@
                         </div>
                     @endif
                     @if (auth()->check())
-                        <details class="dropdown dropdown-end" x-data x-on:click.outside="$el.open = false">
-                            <summary class="btn btn-ghost btn-sm flex items-center gap-2 rounded-field border border-base-300 px-2.5 hover:bg-base-200">
-                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <details class="dropdown dropdown-end max-w-full" x-data x-on:click.outside="$el.open = false">
+                            <summary class="btn btn-ghost btn-sm flex h-auto min-h-8 max-w-full items-center gap-2 rounded-field border border-base-300 px-2.5 py-1 hover:bg-base-200">
+                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                                     <x-ui.icon name="user" class="h-3.5 w-3.5" />
                                 </span>
-                                <span class="hidden max-w-36 truncate text-xs font-semibold text-base-content sm:inline">
+                                <span class="hidden whitespace-normal break-words text-left text-xs font-semibold leading-snug text-base-content sm:inline">
                                     {{ auth()->user()->name }}
                                 </span>
-                                <x-ui.icon name="chevron_down" class="h-3.5 w-3.5 text-base-content/60" />
+                                <x-ui.icon name="chevron_down" class="h-3.5 w-3.5 shrink-0 text-base-content/60" />
                             </summary>
 
-                            <ul class="dropdown-content menu z-40 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 text-xs shadow-sm">
+                            <ul class="dropdown-content menu z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-box border border-base-300 bg-base-100 p-2 text-xs shadow-sm">
                                 <li class="menu-title px-2 py-1.5">
-                                    <p class="truncate text-xs font-semibold text-base-content">{{ auth()->user()->name }}</p>
+                                    <p class="whitespace-normal break-words text-xs font-semibold leading-snug text-base-content">{{ auth()->user()->name }}</p>
                                     <p class="truncate font-mono text-[11px] font-normal text-base-content/60 tabular-nums">{{ auth()->user()->nuptk ?? auth()->user()->email }}</p>
                                 </li>
                                 <li class="mt-1 border-t border-base-300 pt-1">
