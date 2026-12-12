@@ -164,6 +164,24 @@ it('menampilkan dropdown profil pengguna dan tombol keluar terpusat di navbar ta
     expect(substr_count($response->getContent(), route('logout')))->toBe(1);
 });
 
+it('menampilkan nama lengkap beserta gelar tanpa pemotongan truncate pada header dan dropdown profil', function () {
+    $this->seed(AccessControlSeeder::class);
+
+    $longName = 'Prof. Dr. H. Fulan Al-Farisi Ad-Dimasyqi, S.Pd.I., M.Pd.';
+    $user = User::factory()->create(['name' => $longName]);
+
+    $response = $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee($longName);
+
+    $html = $response->getContent();
+
+    expect($html)
+        ->not->toContain('max-w-36 truncate')
+        ->toMatch('/<p[^>]*class="[^"]*whitespace-normal[^"]*"[^>]*>\s*'.preg_quote(e($longName), '/').'\s*<\/p>/');
+});
+
 it('mengeluarkan sesi pengguna saat tombol keluar dikirim', function () {
     $user = User::factory()->create();
 
