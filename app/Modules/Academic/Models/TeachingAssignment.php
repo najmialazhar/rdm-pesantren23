@@ -4,6 +4,7 @@ namespace App\Modules\Academic\Models;
 
 use App\Models\User;
 use App\Modules\Grading\Models\FinalGrade;
+use App\Modules\Grading\Models\RdmTemplate;
 use App\Modules\Grading\Models\SumatifAssessment;
 use App\Modules\Grading\Models\TermExamScore;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -89,6 +90,14 @@ class TeachingAssignment extends Model
     public function finalGrades(): HasMany
     {
         return $this->hasMany(FinalGrade::class);
+    }
+
+    /**
+     * @return HasMany<RdmTemplate, $this>
+     */
+    public function rdmTemplates(): HasMany
+    {
+        return $this->hasMany(RdmTemplate::class);
     }
 
     /**

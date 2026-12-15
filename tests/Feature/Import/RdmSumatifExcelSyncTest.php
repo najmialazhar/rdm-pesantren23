@@ -237,7 +237,7 @@ it('menolak file multi-sheet RDM yang seluruh sheet-nya kosong atau memuat nilai
         ->assertSessionHasErrors('excel_file');
 });
 
-it('mendukung ekspor template 3 sheet saat TP belum dibuat, ekspor ringkas 1-sheet, dan impor ulang hasil ekspor RDP', function () {
+it('mendukung ekspor template 3 sheet saat TP belum dibuat dan impor ulang hasil ekspor RDP', function () {
     $this->seed();
 
     $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
@@ -248,18 +248,7 @@ it('mendukung ekspor template 3 sheet saat TP belum dibuat, ekspor ringkas 1-she
         ->where('subject_id', $fqh->id)
         ->firstOrFail();
 
-    // 1. Ekspor format ringkas (1 sheet)
-    $flatResp = $this->actingAs($guru)->get(route('grading.sumatif.export', [$assignment, 'format' => 'flat']));
-    $flatResp->assertOk();
-    $flatTmp = tempnam(sys_get_temp_dir(), 'exp_flat_').'.xlsx';
-    file_put_contents($flatTmp, $flatResp->streamedContent());
-    $flatSheets = XlsxWorkbook::readSheets($flatTmp, 'xlsx');
-    @unlink($flatTmp);
-    expect($flatSheets)->toHaveCount(1)
-        ->and($flatSheets[0]['rows'][3][0] ?? null)->toBe('NIS')
-        ->and($flatSheets[0]['rows'][3][1] ?? null)->toBe('NISN *');
-
-    // 2. Hapus kolom agar menjadi mapel kosong -> ekspor default menghasilkan 3 template sheet (SUM 1..3)
+    // 1. Hapus kolom agar menjadi mapel kosong -> ekspor default menghasilkan 3 template sheet (SUM 1..3)
     $assignment->sumatifAssessments()->delete();
     $emptyExp = $this->actingAs($guru)->get(route('grading.sumatif.export', $assignment));
     $emptyExp->assertOk();
@@ -269,7 +258,7 @@ it('mendukung ekspor template 3 sheet saat TP belum dibuat, ekspor ringkas 1-she
     @unlink($emptyTmp);
     expect(collect($emptySheets)->pluck('name')->all())->toBe(['SUM 1', 'SUM 2', 'SUM 3']);
 
-    // 3. Isi data pada hasil ekspor dan impor kembali ke mapel tujuan (round-trip)
+    // 2. Isi data pada hasil ekspor dan impor kembali ke mapel tujuan (round-trip)
     $s1 = Student::query()->where('nis', '2025001')->firstOrFail();
     app(StoreSumatifAssessmentAction::class)->execute(
         assignment: $assignment,

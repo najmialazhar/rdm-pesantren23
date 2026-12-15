@@ -61,10 +61,16 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('grading.sumatif.export', [$activeAssignment, 'format' => 'flat']) }}">
+                                    <x-ui.button
+                                        type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        class="w-full justify-start font-normal"
+                                        onclick="document.getElementById('modal-rdm-template-sumatif').showModal()"
+                                    >
                                         <x-ui.icon name="download" class="h-3.5 w-3.5" />
-                                        Export Ringkas (1 Sheet)
-                                    </a>
+                                        Export Format RDM
+                                    </x-ui.button>
                                 </li>
                                 <li>
                                     <x-ui.button
@@ -92,6 +98,9 @@
                         @else
                             <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
                                 Export Excel
+                            </x-ui.button>
+                            <x-ui.button type="button" variant="secondary" size="sm" outline icon="download" onclick="document.getElementById('modal-rdm-template-sumatif').showModal()">
+                                Export Format RDM
                             </x-ui.button>
                         @endif
                     </x-slot:actions>
@@ -402,6 +411,15 @@
                     </div>
                 </form>
             </x-ui.modal>
+
+            @include('grading.partials.rdm-template-modal', [
+                'modalId' => 'modal-rdm-template-sumatif',
+                'type' => 'sumatif',
+                'title' => 'Export Nilai Sumatif ke Format RDM',
+                'assignment' => $activeAssignment,
+                'template' => $rdmTemplates->get('sumatif'),
+                'canManage' => $canManageRdmTemplate,
+            ])
 
             <script>
                 (function () {

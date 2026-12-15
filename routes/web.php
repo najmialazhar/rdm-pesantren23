@@ -69,7 +69,9 @@ use App\Modules\AccessControl\Http\Controllers\ToggleUserStatusController;
 use App\Modules\AccessControl\Http\Controllers\UpdateOwnPasswordController;
 use App\Modules\AccessControl\Http\Controllers\UpdateUserController;
 use App\Modules\Grading\Http\Controllers\CancelAssignmentSubmissionController;
+use App\Modules\Grading\Http\Controllers\DeleteRdmTemplateController;
 use App\Modules\Grading\Http\Controllers\DeleteSumatifAssessmentController;
+use App\Modules\Grading\Http\Controllers\ExportRdmTemplateController;
 use App\Modules\Grading\Http\Controllers\ExportSasExcelController;
 use App\Modules\Grading\Http\Controllers\ExportSumatifExcelController;
 use App\Modules\Grading\Http\Controllers\ImportSumatifScoresController;
@@ -87,6 +89,7 @@ use App\Modules\Grading\Http\Controllers\SubmitAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UnlockAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UpdateAssignmentWeightsController;
 use App\Modules\Grading\Http\Controllers\UpdateSumatifAssessmentController;
+use App\Modules\Grading\Http\Controllers\UploadRdmTemplateController;
 use App\Modules\Homeroom\Http\Controllers\DeleteExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\DeleteStudentAchievementController;
 use App\Modules\Homeroom\Http\Controllers\EditExtracurricularController;
@@ -362,6 +365,18 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/penilaian/{assignment}/batal-kirim', CancelAssignmentSubmissionController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.cancel-submit');
+    Route::post('/penilaian/{assignment}/template-rdm/{type}', UploadRdmTemplateController::class)
+        ->whereIn('type', ['sumatif', 'sas'])
+        ->middleware('can:grading.scores.input')
+        ->name('grading.rdm-template.upload');
+    Route::get('/penilaian/{assignment}/export-rdm/{type}', ExportRdmTemplateController::class)
+        ->whereIn('type', ['sumatif', 'sas'])
+        ->middleware('can:grading.scores.input')
+        ->name('grading.rdm-template.export');
+    Route::delete('/penilaian/{assignment}/template-rdm/{type}', DeleteRdmTemplateController::class)
+        ->whereIn('type', ['sumatif', 'sas'])
+        ->middleware('can:grading.scores.input')
+        ->name('grading.rdm-template.destroy');
 
     // Tugas Tambahan: Ekstrakurikuler & Wali Kelas
     Route::get('/tugas-tambahan/ekstrakurikuler', ShowExtracurricularDutyController::class)

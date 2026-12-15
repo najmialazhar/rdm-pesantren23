@@ -22,6 +22,15 @@ class TeachingAssignmentPolicy
             && $this->isActivePeriod($assignment->academic_period_id);
     }
 
+    public function manageRdmTemplate(User $user, TeachingAssignment $assignment): bool
+    {
+        return $this->isActivePeriod($assignment->academic_period_id)
+            && (
+                ($user->can('grading.scores.input') && (int) $assignment->teacher_id === (int) $user->id)
+                || $user->can('academic.subjects.manage')
+            );
+    }
+
     public function unlock(User $user, TeachingAssignment $assignment): bool
     {
         if (! $user->can('grading.scores.unlock')) {
