@@ -12,6 +12,9 @@
                     <x-ui.button :href="route('grading.sas.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
                         Download Template / Export Excel
                     </x-ui.button>
+                    <x-ui.button type="button" variant="secondary" size="sm" outline icon="download" onclick="document.getElementById('modal-rdm-template-sas').showModal()">
+                        Export Format RDM
+                    </x-ui.button>
                     @if ($canEdit)
                         <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sas').showModal()">
                             Import Excel
@@ -121,6 +124,15 @@
                     </div>
                 </form>
             </x-ui.modal>
+
+            @include('grading.partials.rdm-template-modal', [
+                'modalId' => 'modal-rdm-template-sas',
+                'type' => 'sas',
+                'title' => 'Export Nilai PAS / SAS ke Format RDM',
+                'assignment' => $activeAssignment,
+                'template' => $rdmTemplates->get('sas'),
+                'canManage' => $canManageRdmTemplate,
+            ])
         @else
             <x-ui.card title="Nilai PAS / SAS">
                 <x-ui.alert variant="warning">Belum ada penugasan mengajar pada periode aktif.</x-ui.alert>

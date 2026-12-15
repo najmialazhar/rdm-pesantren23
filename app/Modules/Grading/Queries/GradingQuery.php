@@ -7,6 +7,7 @@ use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Academic\Support\EducationLevel;
 use App\Modules\Grading\Models\FinalGrade;
+use App\Modules\Grading\Models\RdmTemplate;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Models\TermExamScore;
 use App\Modules\Grading\Support\CompetencyNarrativeBuilder;
@@ -38,6 +39,8 @@ class GradingQuery
                 'rows' => collect(),
                 'canEdit' => false,
                 'canCancelSubmission' => false,
+                'rdmTemplates' => collect(),
+                'canManageRdmTemplate' => false,
             ];
         }
 
@@ -84,6 +87,8 @@ class GradingQuery
                 'rows' => collect(),
                 'canEdit' => false,
                 'canCancelSubmission' => false,
+                'rdmTemplates' => collect(),
+                'canManageRdmTemplate' => false,
             ];
         }
 
@@ -181,6 +186,15 @@ class GradingQuery
             && $user->can('update', $activeAssignment)
             && $activeAssignment->status === 'submitted';
 
+        $rdmTemplates = RdmTemplate::query()
+            ->where('teaching_assignment_id', $activeAssignment->id)
+            ->with('uploader:id,name')
+            ->get()
+            ->keyBy('type');
+
+        $canManageRdmTemplate = $user !== null
+            && $user->can('manageRdmTemplate', $activeAssignment);
+
         return [
             'activePeriod' => $activePeriod,
             'activeTab' => $activeTab,
@@ -190,6 +204,8 @@ class GradingQuery
             'rows' => $rows,
             'canEdit' => $canEdit,
             'canCancelSubmission' => $canCancelSubmission,
+            'rdmTemplates' => $rdmTemplates,
+            'canManageRdmTemplate' => $canManageRdmTemplate,
         ];
     }
 }

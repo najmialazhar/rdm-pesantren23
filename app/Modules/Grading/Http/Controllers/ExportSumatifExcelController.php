@@ -6,13 +6,12 @@ use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Shared\Support\XlsxWorkbook;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportSumatifExcelController
 {
-    public function __invoke(Request $request, TeachingAssignment $assignment): StreamedResponse
+    public function __invoke(TeachingAssignment $assignment): StreamedResponse
     {
         Gate::authorize('view', $assignment);
 
@@ -42,10 +41,6 @@ class ExportSumatifExcelController
         $room = $assignment->classroom?->name ?? 'KELAS';
         $subjectName = $assignment->subject?->name ?? 'Mata Pelajaran';
         $safeFilename = 'Template-Nilai-Sumatif-'.preg_replace('/[^A-Za-z0-9_-]+/', '-', $code.'-'.$room).'.xlsx';
-
-        if ($request->query('format') === 'flat') {
-            return $this->downloadFlatWorkbook($safeFilename, $subjectName, $room, $assessments, $enrollments, $scoresByStudent);
-        }
 
         $tpConfigs = $assessments->isNotEmpty()
             ? $assessments->values()->map(static fn ($assessment, int $idx): array => [
@@ -96,40 +91,5 @@ class ExportSumatifExcelController
         }
 
         return XlsxWorkbook::downloadMultiSheet($safeFilename, $sheets);
-    }
-
-    private function downloadFlatWorkbook(
-        string $filename,
-        string $subjectName,
-        string $room,
-        mixed $assessments,
-        mixed $enrollments,
-        mixed $scoresByStudent,
-    ): StreamedResponse {
-        $assessmentTitles = $assessments->isNotEmpty()
-            ? $assessments->pluck('title')->all()
-            : ['Sumatif 1', 'Sumatif 2', 'Sumatif 3'];
-
-        $rows = $enrollments->map(static function (StudentEnrollment $enrollment) use ($assessments, $assessmentTitles, $scoresByStudent): array {
-            $student = $enrollment->student;
-            $studentScores = $scoresByStudent->get($student->id, collect())->keyBy('sumatif_assessment_id');
-            $row = [$student->nis ?? '', $student->nisn ?? '', $student->name, $student->gender];
-
-            foreach ($assessments->isEmpty() ? $assessmentTitles : $assessments as $item) {
-                $row[] = $assessments->isEmpty() ? '' : ($studentScores->get($item->id)?->score ?? '');
-            }
-
-            return $row;
-        })->all();
-
-        return XlsxWorkbook::download(
-            filename: $filename,
-            title: "TEMPLATE NILAI SUMATIF ({$subjectName} — {$room})",
-            subtitle: 'Isi nilai angka bulat 0-100 pada kolom Sumatif. Jangan mengubah NISN santri.',
-            headers: array_merge(['NIS', 'NISN *', 'Nama Santri', 'L/P'], $assessmentTitles),
-            rows: $rows,
-            emptyBorderedRows: 0,
-            textColumns: [0, 1],
-        );
     }
 }
