@@ -21,6 +21,7 @@
                             <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="warning" size="xs" icon="print">Sampul</x-ui.button>
                             <x-ui.button :href="route('report-cards.print.biodata', $classroom)" target="_blank" variant="neutral" size="xs" icon="print">Identitas</x-ui.button>
                         @endcan
+                        <x-ui.button :href="route('report-cards.rankings', ['tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id, 'periode' => $activePeriod->id])" variant="secondary" size="xs" icon="sports_martial_arts">Peringkat</x-ui.button>
                         <x-ui.button :href="route('report-cards.print.ledger', $classroom)" target="_blank" variant="error" size="xs" icon="print">Legger PDF</x-ui.button>
                         <x-ui.button :href="route('report-cards.export.ledger', $classroom)" variant="success" size="xs" icon="download">Legger Excel</x-ui.button>
                     </div>
@@ -115,43 +116,6 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="text-center text-sm text-base-content/60">Tidak ada santri aktif yang cocok pada rombel ini.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </x-ui.table>
-            </x-ui.card>
-
-            <x-ui.card :title="'Leger Nilai Kelas — ' . $classroom->name" subtitle="Rekap nilai seluruh santri dan peringkat otomatis">
-                <x-ui.table zebra>
-                    <thead>
-                        <tr>
-                            <th>Peringkat</th>
-                            <th>NIS</th>
-                            <th>Nama Santri</th>
-                            @foreach ($assignments as $assignment)
-                                <th title="{{ $assignment->subject?->name }}">{{ $assignment->subject?->code }}</th>
-                            @endforeach
-                            <th>Jumlah</th>
-                            <th>Rata-rata</th>
-                            <th>S/I/A</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($ledgerRows as $row)
-                            <tr>
-                                <td class="font-bold text-primary">#{{ $row['rank'] }}</td>
-                                <td class="font-mono text-xs">{{ $row['student']->nis ?? '—' }}</td>
-                                <td class="font-medium">{{ $row['student']->name }}</td>
-                                @foreach ($assignments as $assignment)
-                                    <td>{{ $row['scores_by_assignment'][$assignment->id] ?? '—' }}</td>
-                                @endforeach
-                                <td class="font-semibold">{{ $row['total'] }}</td>
-                                <td class="font-semibold">{{ $row['avg'] }}</td>
-                                <td>{{ $row['sia'] }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ 6 + $assignments->count() }}" class="text-center text-sm text-base-content/60">Belum ada data leger.</td>
                             </tr>
                         @endforelse
                     </tbody>

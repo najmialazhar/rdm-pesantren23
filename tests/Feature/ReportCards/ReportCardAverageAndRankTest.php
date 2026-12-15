@@ -47,5 +47,33 @@ it('menampilkan Jumlah, Rata-rata, dan Peringkat pada PDF Cetak Rapor dan Cetak 
     $this->actingAs($proktor)
         ->get(route('report-cards.print.student', $secondRankStudent))
         ->assertOk()
-        ->assertSee('Tidak ditampilkan (di luar 1 besar)');
+        ->assertDontSee('Tidak ditampilkan')
+        ->assertDontSee('di luar 1 besar')
+        ->assertSee('—');
+});
+
+it('mengurutkan daftar santri cetak rapor secara abjad A-Z dan tidak menampilkan tabel leger di bawahnya', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+
+    $data = app(ReportCardsQuery::class)->get(user: $proktor, classroomId: $c7a->id);
+    $packetNames = $data['filteredPackets']->map(static fn (array $p): string => $p['student']->name)->values()->all();
+    $sortedNames = $packetNames;
+    usort($sortedNames, static fn (string $a, string $b): int => strcmp(mb_strtolower($a), mb_strtolower($b)));
+
+    expect($packetNames)->toBe($sortedNames)
+        ->and($data['packets']->pluck('rank')->unique()->count())->toBeGreaterThan(1);
+
+    $response = $this->actingAs($proktor)
+        ->get(route('report-cards.index', ['tingkat' => 'VII', 'kelas' => $c7a->id]))
+        ->assertOk()
+        ->assertSee('Legger PDF')
+        ->assertSee('Legger Excel')
+        ->assertDontSee('Leger Nilai Kelas');
+
+    if (count($sortedNames) >= 2) {
+        $response->assertSeeInOrder([$sortedNames[0], $sortedNames[1]]);
+    }
 });

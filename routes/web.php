@@ -111,15 +111,18 @@ use App\Modules\Homeroom\Http\Controllers\StoreStudentAchievementController;
 use App\Modules\Homeroom\Http\Controllers\UpdateExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\UpdateHomeroomStudentController;
 use App\Modules\ReportCards\Http\Controllers\ExportClassroomLedgerExcelController;
+use App\Modules\ReportCards\Http\Controllers\ExportReportCardRankingsExcelController;
 use App\Modules\ReportCards\Http\Controllers\PrintBatchReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomBiodataController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomCoversController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomLedgerController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomScoresController;
+use App\Modules\ReportCards\Http\Controllers\PrintReportCardRankingsController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentAttachmentController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentRecapController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentReportCardController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardArchiveController;
+use App\Modules\ReportCards\Http\Controllers\ShowReportCardRankingsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
 use App\Modules\Students\Http\Controllers\DeleteStudentController;
@@ -456,6 +459,15 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/rapor', ShowReportCardsController::class)
         ->middleware('can:report_cards.ledger.view')
         ->name('report-cards.index');
+    Route::get('/rapor/peringkat', ShowReportCardRankingsController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.rankings');
+    Route::get('/rapor/peringkat/cetak', PrintReportCardRankingsController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.rankings.print');
+    Route::get('/rapor/peringkat/export.xlsx', ExportReportCardRankingsExcelController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.rankings.export');
     Route::get('/rapor/arsip', ShowReportCardArchiveController::class)
         ->middleware('can:report_cards.ledger.view')
         ->name('report-cards.archive');
