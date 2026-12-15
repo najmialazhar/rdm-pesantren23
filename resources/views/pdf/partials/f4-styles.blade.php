@@ -1,8 +1,18 @@
-@php($isLandscape = $landscape ?? false)
+@php
+    $isLandscape = $landscape ?? false;
+    $paperSize = ($school ?? null)?->resolvedPaperSize() ?? 'f4';
+    $isA4 = $paperSize === 'a4';
+    $pageWidthMm = $isLandscape ? ($isA4 ? 297 : 330) : ($isA4 ? 210 : 215);
+    $pageHeightMm = $isLandscape ? ($isA4 ? 210 : 215) : ($isA4 ? 297 : 330);
+    $marginY = $isLandscape ? ($isA4 ? 8 : 10) : ($isA4 ? 10 : 14);
+    $marginX = $isLandscape ? ($isA4 ? 10 : 12) : ($isA4 ? 12 : 16);
+    $sheetMinHeightMm = $isLandscape ? ($pageHeightMm - 5) : ($pageHeightMm - 10);
+    $printMinHeightMm = $isLandscape ? ($pageHeightMm - ($marginY * 2) - 4) : ($pageHeightMm - ($marginY * 2) - 5);
+@endphp
 <style>
     @page {
-        size: {{ $isLandscape ? '330mm 215mm' : '215mm 330mm' }};
-        margin: {{ $isLandscape ? '12mm 14mm' : '14mm 16mm' }};
+        size: {{ $pageWidthMm }}mm {{ $pageHeightMm }}mm;
+        margin: {{ $marginY }}mm {{ $marginX }}mm;
     }
     * { box-sizing: border-box; }
     body {
@@ -38,10 +48,10 @@
     }
     .sheet {
         position: relative;
-        width: {{ $isLandscape ? '330mm' : '215mm' }};
-        min-height: {{ $isLandscape ? '210mm' : '320mm' }};
+        width: {{ $pageWidthMm }}mm;
+        min-height: {{ $sheetMinHeightMm }}mm;
         margin: 14px auto;
-        padding: {{ $isLandscape ? '12mm 14mm 16mm' : '14mm 16mm 18mm' }};
+        padding: {{ $marginY }}mm {{ $marginX }}mm {{ $marginY + 4 }}mm;
         background: #fff;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }
@@ -56,8 +66,8 @@
         padding-bottom: 6px;
     }
     .kop-logo {
-        width: 72px;
-        height: 72px;
+        width: 84px;
+        height: 84px;
         object-fit: contain;
     }
     .kop-center {
@@ -147,9 +157,9 @@
     .sign-space { height: 52px; }
     .sheet-footer {
         position: absolute;
-        left: {{ $isLandscape ? '14mm' : '16mm' }};
-        right: {{ $isLandscape ? '14mm' : '16mm' }};
-        bottom: 10mm;
+        left: {{ $marginX }}mm;
+        right: {{ $marginX }}mm;
+        bottom: {{ $isA4 ? 7 : 10 }}mm;
         display: flex;
         justify-content: flex-end;
         font-size: 8.5pt;
@@ -181,9 +191,9 @@
         }
         .sheet {
             width: auto;
-            min-height: {{ $isLandscape ? '185mm' : '295mm' }};
+            min-height: {{ $printMinHeightMm }}mm;
             margin: 0;
-            padding: 0 0 12mm;
+            padding: 0 0 10mm;
             box-shadow: none;
         }
         .sheet-footer {

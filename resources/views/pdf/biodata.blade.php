@@ -4,27 +4,31 @@
     <meta charset="utf-8">
     @include('pdf.partials.document-title', ['documentType' => 'Identitas Peserta Didik'])
     @include('pdf.partials.f4-styles')
+    @php
+        $paperSize = $school->resolvedPaperSize();
+        $isA4 = $paperSize === 'a4';
+    @endphp
     <style>
         .bio-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10pt;
-            margin-top: 6px;
+            font-size: {{ $isA4 ? '9.3pt' : '10pt' }};
+            margin-top: {{ $isA4 ? '4px' : '6px' }};
         }
         .bio-table td {
-            padding: 3px 4px;
+            padding: {{ $isA4 ? '2px 4px' : '3px 4px' }};
             vertical-align: top;
         }
         .bio-bottom {
             width: 100%;
-            margin-top: 26px;
+            margin-top: {{ $isA4 ? '14px' : '26px' }};
             border-collapse: collapse;
             break-inside: avoid;
             page-break-inside: avoid;
         }
         .photo-box {
-            width: 28mm;
-            height: 38mm;
+            width: {{ $isA4 ? 25 : 28 }}mm;
+            height: {{ $isA4 ? 34 : 38 }}mm;
             border: 1px solid #000;
             display: flex;
             align-items: center;
@@ -43,7 +47,7 @@
     @endphp
 
     <div class="no-print">
-        <span>Cetak Identitas Peserta Didik F4 ({{ $packets->count() }} santri)</span>
+        <span>Cetak Identitas Peserta Didik {{ strtoupper($paperSize) }} ({{ $packets->count() }} santri)</span>
         <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
@@ -92,7 +96,7 @@
                     <td style="width: 50%; vertical-align: top; padding-left: 18px; font-size: 9.5pt;">
                         {{ $reportPlace }}@if ($formattedDate !== ''), {{ $formattedDate }}@endif<br>
                         {{ $school->printSetting('print_headmaster_label') }}
-                        <div style="height: 54px;"></div>
+                        <div style="height: {{ $isA4 ? 42 : 54 }}px;"></div>
                         <strong>{{ $school->mudir ?? '....................................' }}</strong><br>
                         {{ $idPrefix }} {{ $school->mudir_nip ?: '-' }}
                     </td>

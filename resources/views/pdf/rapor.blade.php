@@ -4,13 +4,19 @@
     <meta charset="utf-8">
     @include('pdf.partials.document-title', ['documentType' => 'Rapor', 'period' => $activePeriod ?? null])
     @include('pdf.partials.f4-styles')
+    @php
+        $paperSize = $school->resolvedPaperSize();
+        $isA4 = $paperSize === 'a4';
+        $printHeightMm = $isA4 ? 272 : 296;
+        $maxInnerHeightMm = $isA4 ? 256 : 282;
+    @endphp
     <style>
-        .rapor-sheet.rapor-dense .kop-table { margin-bottom: 6px; }
+        .rapor-sheet.rapor-dense .kop-table { margin-bottom: 5px; }
         .rapor-sheet.rapor-dense .kop-table td { padding-bottom: 4px; }
-        .rapor-sheet.rapor-dense .kop-logo { width: 58px; height: 58px; }
-        .rapor-sheet.rapor-dense .doc-title { margin: 6px 0; font-size: 10.5pt; }
-        .rapor-sheet.rapor-dense .meta { margin-bottom: 6px; font-size: 9pt; }
-        .rapor-sheet.rapor-dense table.grid { margin-bottom: 6px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-dense .kop-logo { width: 68px; height: 68px; }
+        .rapor-sheet.rapor-dense .doc-title { margin: 5px 0; font-size: 10.5pt; }
+        .rapor-sheet.rapor-dense .meta { margin-bottom: 5px; font-size: 9pt; }
+        .rapor-sheet.rapor-dense table.grid { margin-bottom: 5px; font-size: 8.8pt; }
         .rapor-sheet.rapor-dense table.grid th,
         .rapor-sheet.rapor-dense table.grid td { padding: 2.5px 5px; line-height: 1.2; }
         .rapor-sheet.rapor-dense .section-heading { margin: 5px 0 3px; font-size: 9.5pt; }
@@ -18,26 +24,36 @@
         .rapor-sheet.rapor-dense .signatures { margin-top: 10px; font-size: 9pt; }
         .rapor-sheet.rapor-dense .sign-space { height: 40px; }
 
-        .rapor-sheet.rapor-ultra .kop-table { margin-bottom: 4px; }
+        .rapor-sheet.rapor-ultra .kop-table { margin-bottom: 3px; }
         .rapor-sheet.rapor-ultra .kop-table td { padding-bottom: 3px; }
-        .rapor-sheet.rapor-ultra .kop-logo { width: 50px; height: 50px; }
+        .rapor-sheet.rapor-ultra .kop-logo { width: 62px; height: 62px; }
         .rapor-sheet.rapor-ultra .kop-center h2,
-        .rapor-sheet.rapor-ultra .kop-center h3 { font-size: 10.5pt; }
-        .rapor-sheet.rapor-ultra .doc-title { margin: 4px 0; font-size: 10pt; }
+        .rapor-sheet.rapor-ultra .kop-center h3 { font-size: 10pt; line-height: 1.15; }
+        .rapor-sheet.rapor-ultra .kop-center p { font-size: 8pt; }
+        .rapor-sheet.rapor-ultra .doc-title { margin: 3px 0; font-size: 10pt; }
         .rapor-sheet.rapor-ultra .meta { margin-bottom: 4px; font-size: 8.5pt; }
+        .rapor-sheet.rapor-ultra .meta td { padding: 1px 3px; }
         .rapor-sheet.rapor-ultra table.grid { margin-bottom: 4px; font-size: 8.2pt; }
         .rapor-sheet.rapor-ultra table.grid th,
-        .rapor-sheet.rapor-ultra table.grid td { padding: 1.5px 4px; line-height: 1.15; }
+        .rapor-sheet.rapor-ultra table.grid td { padding: 1.8px 4px; line-height: 1.15; }
         .rapor-sheet.rapor-ultra .section-heading { margin: 4px 0 2px; font-size: 9pt; }
         .rapor-sheet.rapor-ultra .box-area { min-height: 30px; padding: 3px 6px; margin-bottom: 4px; font-size: 8.5pt; }
         .rapor-sheet.rapor-ultra .signatures { margin-top: 8px; font-size: 8.5pt; }
         .rapor-sheet.rapor-ultra .sign-space { height: 34px; }
 
+        /* Selaraskan ukuran huruf Halaman 2 dengan Halaman 1 saat mapel banyak agar tidak terasa jomplang */
+        .rapor-sheet.rapor-balanced table.grid { margin-bottom: 6px; font-size: 8.6pt; }
+        .rapor-sheet.rapor-balanced table.grid th,
+        .rapor-sheet.rapor-balanced table.grid td { padding: 3px 6px; line-height: 1.25; }
+        .rapor-sheet.rapor-balanced .section-heading { margin: 6px 0 3px; font-size: 9pt; }
+        .rapor-sheet.rapor-balanced .box-area { font-size: 8.6pt; padding: 5px 7px; margin-bottom: 6px; }
+        .rapor-sheet.rapor-balanced .signatures { font-size: 8.8pt; }
+
         @media print {
             .rapor-sheet {
-                height: 296mm;
-                max-height: 296mm;
-                min-height: 296mm;
+                height: {{ $printHeightMm }}mm;
+                max-height: {{ $printHeightMm }}mm;
+                min-height: {{ $printHeightMm }}mm;
                 overflow: hidden;
                 break-inside: avoid;
                 page-break-inside: avoid;
@@ -54,7 +70,7 @@
     @endphp
 
     <div class="no-print">
-        <span>Cetak Rapor Siswa F4 ({{ $packets->count() }} santri • maksimal 2 halaman per santri)</span>
+        <span>Cetak Rapor Siswa {{ strtoupper($paperSize) }} ({{ $packets->count() }} santri • maksimal 2 halaman per santri)</span>
         <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
@@ -68,7 +84,7 @@
         @php($page1Rows = $packet['scores']->count() + $groupedScores->count())
         @php($page1Density = $page1Rows > 16 ? 'rapor-ultra' : ($page1Rows > 11 ? 'rapor-dense' : ''))
         @php($page2Rows = $packet['extracurriculars']->count() + $packet['achievements']->count())
-        @php($page2Density = $page2Rows > 8 ? 'rapor-ultra' : ($page2Rows > 5 ? 'rapor-dense' : ''))
+        @php($page2Density = $page2Rows > 8 ? 'rapor-ultra' : ($page2Rows > 5 ? 'rapor-dense' : ($page1Density !== '' ? 'rapor-balanced' : '')))
 
         {{-- Halaman 1: Capaian Hasil Belajar --}}
         <div class="sheet rapor-sheet page-break {{ $page1Density }}">
@@ -99,10 +115,10 @@
                 <table class="grid">
                     <thead>
                         <tr>
-                            <th style="width: 5%;">No</th>
-                            <th style="width: 31%;">Mata Pelajaran</th>
+                            <th style="width: 4%;">No</th>
+                            <th style="width: 29%;">Mata Pelajaran</th>
                             <th style="width: 11%;">Nilai Akhir</th>
-                            <th style="width: 53%;">Capaian Kompetensi</th>
+                            <th style="width: 56%;">Capaian Kompetensi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -215,9 +231,9 @@
                 <div class="box-area">{{ $packet['homeroom_note'] }}</div>
 
                 <p class="section-heading">Tanggapan {{ $school->printSetting('print_parent_label') }}</p>
-                <div class="box-area" style="min-height: 46px;"></div>
+                <div class="box-area" style="min-height: 44px;"></div>
 
-                <table class="signatures" style="margin-top: {{ $page2Rows > 5 ? '10px' : '18px' }};">
+                <table class="signatures" style="margin-top: {{ $page2Rows > 5 ? '10px' : '16px' }};">
                     <tr>
                         <td style="width: 55%; padding-left: 24px;">
                             {{ $school->printSetting('print_parent_label') }}
@@ -233,7 +249,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="padding-top: {{ $page2Rows > 5 ? '10px' : '16px' }}; padding-left: 36%;">
+                        <td colspan="2" style="padding-top: {{ $page2Rows > 5 ? '10px' : '14px' }}; padding-left: 36%;">
                             {{ $school->printSetting('print_sign_intro') }}<br>
                             {{ $school->printSetting('print_headmaster_label') }}
                             <div class="sign-space"></div>
@@ -248,39 +264,6 @@
         </div>
     @endforeach
 
-    <script>
-        (function () {
-            function fitReportSheetsToSinglePage() {
-                var probe = document.createElement('div');
-                probe.style.position = 'absolute';
-                probe.style.visibility = 'hidden';
-                probe.style.height = '280mm';
-                document.body.appendChild(probe);
-                var maxInnerHeight = probe.getBoundingClientRect().height || 1050;
-                probe.remove();
-
-                document.querySelectorAll('.rapor-sheet').forEach(function (sheet) {
-                    var inner = sheet.querySelector('.sheet-inner');
-                    if (!inner) {
-                        return;
-                    }
-                    inner.style.zoom = '1';
-                    var naturalHeight = inner.scrollHeight;
-                    if (naturalHeight > maxInnerHeight) {
-                        var scale = Math.max(0.58, (maxInnerHeight - 6) / naturalHeight);
-                        inner.style.zoom = scale.toFixed(4);
-                    }
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', fitReportSheetsToSinglePage);
-            } else {
-                fitReportSheetsToSinglePage();
-            }
-            window.addEventListener('load', fitReportSheetsToSinglePage);
-            window.addEventListener('beforeprint', fitReportSheetsToSinglePage);
-        })();
-    </script>
+    @include('pdf.partials.fit-single-page', ['selector' => '.rapor-sheet', 'maxHeightMm' => $maxInnerHeightMm])
 </body>
 </html>

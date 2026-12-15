@@ -160,4 +160,29 @@ it('mengatur logo kiri/kanan, kop manual vs sinkron, titimangsa Indonesia, dan l
 
     $period = AcademicPeriod::active();
     expect($period?->report_place)->toBe('Bandung');
+
+    // Uji pergantian ukuran kertas cetak ke A4 mempengaruhi seluruh template PDF
+    $this->actingAs($admin)
+        ->put(route('report-cards.settings.update'), [
+            'report_place' => 'Bandung',
+            'report_date' => '2026-12-20',
+            'top_rank_limit' => 5,
+            'print_paper_size' => 'a4',
+            'print_logo_left_mode' => 'none',
+            'print_logo_right_mode' => 'default',
+            'print_kop_mode' => 'sync',
+        ])
+        ->assertRedirect(route('report-cards.settings'));
+
+    expect(SchoolProfile::current()->fresh()?->resolvedPaperSize())->toBe('a4');
+
+    $this->actingAs($admin)->get(route('report-cards.print.student', $student))
+        ->assertOk()
+        ->assertSee('210mm 297mm')
+        ->assertSee('Cetak Rapor Siswa A4');
+
+    $this->actingAs($admin)->get(route('report-cards.print.ledger', $classroom))
+        ->assertOk()
+        ->assertSee('297mm 210mm')
+        ->assertSee('Legger Kelas A4 Landscape');
 });

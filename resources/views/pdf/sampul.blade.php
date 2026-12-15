@@ -4,24 +4,28 @@
     <meta charset="utf-8">
     @include('pdf.partials.document-title', ['documentType' => 'Sampul Rapor'])
     @include('pdf.partials.f4-styles')
+    @php
+        $paperSize = $school->resolvedPaperSize();
+        $isA4 = $paperSize === 'a4';
+    @endphp
     <style>
         .cover-sheet {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             text-align: center;
-            min-height: 295mm;
-            padding: 18mm 20mm 22mm;
+            min-height: {{ $isA4 ? 268 : 295 }}mm;
+            padding: {{ $isA4 ? '12mm 16mm 14mm' : '18mm 20mm 22mm' }};
         }
         .cover-top-logo {
-            width: 92px;
-            height: 92px;
+            width: {{ $isA4 ? 78 : 92 }}px;
+            height: {{ $isA4 ? 78 : 92 }}px;
             object-fit: contain;
             margin: 0 auto 8px;
         }
         .cover-main-logo {
-            width: 145px;
-            height: 145px;
+            width: {{ $isA4 ? 124 : 145 }}px;
+            height: {{ $isA4 ? 124 : 145 }}px;
             object-fit: contain;
             margin: 0 auto;
         }
@@ -72,7 +76,7 @@
     @endphp
 
     <div class="no-print">
-        <span>Cetak Sampul Rapor F4 ({{ $packets->count() }} santri)</span>
+        <span>Cetak Sampul Rapor {{ strtoupper($paperSize) }} ({{ $packets->count() }} santri)</span>
         <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
