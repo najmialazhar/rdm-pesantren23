@@ -150,7 +150,7 @@ class ReportCardsQuery
             ))
             ->with('student')
             ->get()
-            ->sortBy(static fn (StudentEnrollment $enrollment): string => $enrollment->student?->name ?? '')
+            ->sortBy(static fn (StudentEnrollment $enrollment): string => mb_strtolower((string) ($enrollment->student?->name ?? '')))
             ->values();
 
         $studentIds = $enrollments->pluck('student_id')->all();
@@ -278,11 +278,15 @@ class ReportCardsQuery
                 return $row;
             });
 
+        $alphabeticalRows = $rankedRows
+            ->sortBy(static fn (array $row): string => mb_strtolower((string) $row['student']->name))
+            ->values();
+
         $totalStudents = $rankedRows->count();
         $topLimit = (int) $activePeriod->top_rank_limit;
         $studentLabelLower = Str::lower($school->resolvedStudentLabel());
 
-        $packets = $rankedRows->map(static function (array $row) use (
+        $packets = $alphabeticalRows->map(static function (array $row) use (
             $classroom,
             $assignments,
             $finalGradesByStudent,
@@ -371,7 +375,7 @@ class ReportCardsQuery
             $showRank = $rank <= $topLimit;
             $rankLabel = $showRank
                 ? $rank.' dari '.$totalStudents.' '.$studentLabelLower
-                : 'Tidak ditampilkan (di luar '.$topLimit.' besar)';
+                : '—';
 
             return [
                 'student' => $student,
@@ -424,7 +428,7 @@ class ReportCardsQuery
                 ->where('status', '!=', 'submitted')
                 ->map(static fn (TeachingAssignment $assignment): string => $assignment->subject?->name ?? '—')
                 ->values(),
-            'ledgerRows' => $rankedRows,
+            'ledgerRows' => $alphabeticalRows,
             'packets' => $packets,
             'filteredPackets' => $filteredPackets,
             'previewPacket' => $previewPacket,

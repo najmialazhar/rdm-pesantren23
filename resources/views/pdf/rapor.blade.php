@@ -149,8 +149,8 @@
                         </tr>
                         <tr>
                             <td colspan="2" class="font-bold">Peringkat</td>
-                            <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank'] : '-' }}</td>
-                            <td style="font-size: {{ $page1Rows > 16 ? '7.5pt' : ($page1Rows > 11 ? '8pt' : '8.5pt') }};">{{ $packet['show_rank'] ? 'Peringkat ' . $packet['rank_label'] : $packet['rank_label'] }}</td>
+                            <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank'] : '—' }}</td>
+                            <td style="font-size: {{ $page1Rows > 16 ? '7.5pt' : ($page1Rows > 11 ? '8pt' : '8.5pt') }};">{{ $packet['show_rank'] ? 'Peringkat ' . $packet['rank_label'] : '—' }}</td>
                         </tr>
                     </tbody>
                 </table>

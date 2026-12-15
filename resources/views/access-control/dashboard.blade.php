@@ -305,6 +305,7 @@
                             <x-ui.button :href="route('homeroom.notes')" variant="success" size="xs" icon="edit">Catatan Wali Kelas</x-ui.button>
                             @can('report_cards.ledger.view')
                                 <x-ui.button :href="route('report-cards.index')" variant="info" size="xs" outline icon="assignment">Leger &amp; Cetak Rapor</x-ui.button>
+                                <x-ui.button :href="route('report-cards.rankings')" variant="secondary" size="xs" outline icon="sports_martial_arts">Peringkat Kelas</x-ui.button>
                             @endcan
                         </div>
                     </x-ui.card>
@@ -318,6 +319,7 @@
                             <x-ui.button :href="route('grading.status')" variant="primary" size="xs" outline icon="fact_check">Status Nilai Semua Kelas</x-ui.button>
                         @endcan
                         <x-ui.button :href="route('report-cards.index')" variant="info" size="xs" outline icon="assignment">Leger Nilai Semua Kelas</x-ui.button>
+                        <x-ui.button :href="route('report-cards.rankings')" variant="secondary" size="xs" outline icon="sports_martial_arts">Peringkat Semua Kelas</x-ui.button>
                         <x-ui.button :href="route('report-cards.archive')" variant="neutral" size="xs" outline icon="calendar">Arsip Rapor</x-ui.button>
                     </div>
                 </x-ui.card>

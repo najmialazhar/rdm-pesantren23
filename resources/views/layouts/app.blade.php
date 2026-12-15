@@ -227,6 +227,7 @@
                                         @endcan
                                         @can('report_cards.ledger.view')
                                             <li><a href="{{ route('report-cards.index') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                            <li><a href="{{ route('report-cards.rankings') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.rankings') ? 'rdm-nav-active' : '' }}">Peringkat Santri</a></li>
                                             <li><a href="{{ route('report-cards.archive') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">Arsip Rapor</a></li>
                                         @endcan
                                     </ul>
@@ -332,7 +333,7 @@
 
                             @if ($showWalasMenu)
                                 <li>
-                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes', 'report-cards.index')) open @endif>
+                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes', 'report-cards.index', 'report-cards.rankings')) open @endif>
                                         <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
                                             <x-ui.icon name="school" class="h-4 w-4 shrink-0 text-primary" />
                                             <span>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'Kelas Binaan' }})</span>
@@ -345,6 +346,7 @@
                                             <li><a href="{{ route('homeroom.notes') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.notes') ? 'rdm-nav-active' : '' }}">Catatan Wali Kelas</a></li>
                                             @can('report_cards.ledger.view')
                                                 <li><a href="{{ route('report-cards.index') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                                <li><a href="{{ route('report-cards.rankings') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.rankings') ? 'rdm-nav-active' : '' }}">Peringkat Kelas</a></li>
                                             @endcan
                                         </ul>
                                     </details>
@@ -368,6 +370,12 @@
                                 <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
                                     <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
                                     <span>Leger Nilai Semua Kelas</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.rankings') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.rankings') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="sports_martial_arts" class="h-4 w-4 shrink-0" />
+                                    <span>Peringkat Semua Kelas</span>
                                 </a>
                             </li>
                             <li>
@@ -397,6 +405,12 @@
                                 <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
                                     <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
                                     <span>Leger &amp; Cetak Rapor</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.rankings') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.rankings') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="sports_martial_arts" class="h-4 w-4 shrink-0" />
+                                    <span>Peringkat Santri</span>
                                 </a>
                             </li>
                             <li>
