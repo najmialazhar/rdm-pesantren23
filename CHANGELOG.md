@@ -2,18 +2,23 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
-## 2.4.0 (2026-12-10)
+## 2.4.0 (2026-12-16)
 
 [Full Changelog](https://github.com/najmialazhar/rdm-pesantren23/compare/v2.3.0...v2.4.0)
 
 ### Features
 
 * **grading:** hadirkan dukungan penuh **Ekspor & Impor Excel Sumatif Multi-Sheet format RDM Kemenag** (`SUM 1`, `SUM 2`, dst.) lengkap dengan baris `Nama` TP, `Materi` (ringkasan lingkup materi beserta pembersihan entity HTML), `KKTP` (batas ketercapaian), dan kolom `Nilai` urut abjad santri agar guru dapat menyalin-tempel 2 arah antara RDP dan RDM Kemenag ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+* **grading:** tambahkan fitur **Unggah & Export Template Excel RDM Asli** (`rdm_templates`, `XlsxTemplatePatcher`) untuk nilai **Sumatif** maupun **PAS/SAS** per mata pelajaran & kelas agar nilai santri tersuntik otomatis berdasarkan NISN/NIS tanpa mengubah ID Siswa maupun struktur/formula asli file unduhan RDM ([#168](https://github.com/najmialazhar/rdm-pesantren23/pull/168), [#169](https://github.com/najmialazhar/rdm-pesantren23/pull/169))
 * **grading:** tambahkan tombol **Batal Kirim** mandiri bagi guru pengampu pada halaman **Penilaian** ketika nilai sudah berstatus `Terkirim` pada periode aktif agar perbaikan nilai tidak harus menunggu pembukaan kunci oleh Admin/Proktor ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+* **report-cards:** hadirkan halaman khusus **Peringkat Rapor (`/rapor/peringkat`)** dengan dukungan cakupan **Per Kelas** dan **Paralel Satu Tingkat**, podium 3 besar, pencarian & filter periode/arsip, serta tombol **Cetak PDF Peringkat** dan **Export Excel** sesuai hak akses peran ([#171](https://github.com/najmialazhar/rdm-pesantren23/pull/171))
+* **report-cards:** tambahkan pengaturan **Ukuran Kertas Cetak (F4 / A4)** pada Pengaturan Cetak Rapor (`print_paper_size`) beserta helper paginasi `PdfPageChunker` dan auto-fit satu halaman agar seluruh dokumen PDF (Rapor, Nilai, Leger, Rekap, Sampul, Biodata, Lampiran, dan Peringkat) tercetak proporsional di kertas F4 maupun A4 ([#168](https://github.com/najmialazhar/rdm-pesantren23/pull/168), [#170](https://github.com/najmialazhar/rdm-pesantren23/pull/170))
 
 ### Bug Fixes & Improvements
 
-* **excel:** tambah dukungan `readSheets()` dan `buildMultiSheetBinary()` pada `XlsxWorkbook` serta pertahankan kompatibilitas penuh impor format 1-sheet RDP (`.xlsx`/`.csv`) dan opsi `?format=flat` (**Export Ringkas 1 Sheet**) ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160))
+* **ui:** tampilkan nama lengkap pengguna tanpa terpotong (*truncate*) pada header atas dan menu dropdown profil ([#162](https://github.com/najmialazhar/rdm-pesantren23/pull/162))
+* **report-cards & pdf:** urutkan daftar santri cetak rapor dan leger PDF secara abjad A–Z, ringkas halaman `/rapor` dengan tombol menuju Leger PDF/Excel dan halaman Peringkat, tampilkan tanda `—` yang lebih bersih untuk peringkat di luar batas *top rank*, serta selaraskan ukuran logo kop dan kepadatan teks dokumen PDF ([#170](https://github.com/najmialazhar/rdm-pesantren23/pull/170), [#171](https://github.com/najmialazhar/rdm-pesantren23/pull/171))
+* **excel:** tambah dukungan `readSheets()` dan `buildMultiSheetBinary()` pada `XlsxWorkbook`, pertahankan kompatibilitas penuh impor format 1-sheet RDP (`.xlsx`/`.csv`), serta ganti opsi lama `?format=flat` dengan modal **Export Format RDM** berbasis template asli ([#160](https://github.com/najmialazhar/rdm-pesantren23/pull/160), [#169](https://github.com/najmialazhar/rdm-pesantren23/pull/169))
 
 ## 2.3.0 (2026-12-10)
 
