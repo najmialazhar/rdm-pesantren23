@@ -160,6 +160,11 @@
                         <x-ui.input label="Label Wali Kelas" name="print_homeroom_label" :value="old('print_homeroom_label', $school->printSetting('print_homeroom_label'))" placeholder="Wali Kelas" />
                         <x-ui.input label="Label Orang Tua / Wali" name="print_parent_label" :value="old('print_parent_label', $school->printSetting('print_parent_label'))" placeholder="Orang Tua/Wali" />
                         <x-ui.input label="Awalan Nomor Pegawai" name="print_id_prefix" :value="old('print_id_prefix', $school->printSetting('print_id_prefix'))" placeholder="NIP. / NUPTK. / NIY." />
+                        <x-ui.select label="Ukuran Kertas Cetak" name="print_paper_size" hint="Pilih sesuai kertas yang dipasang di printer">
+                            @php($selectedPaper = old('print_paper_size', $school->resolvedPaperSize()))
+                            <option value="f4" @selected($selectedPaper === 'f4')>F4 / Folio (215 × 330 mm)</option>
+                            <option value="a4" @selected($selectedPaper === 'a4')>A4 (210 × 297 mm)</option>
+                        </x-ui.select>
                         <x-ui.input label="Batas Peringkat Ditampilkan di Rapor" name="top_rank_limit" type="number" min="1" max="50" :value="old('top_rank_limit', $activePeriod->top_rank_limit)" hint="Contoh: 5 berarti peringkat 1-5 ditampilkan" required />
                         <x-ui.input label="Teks Watermark Nilai/Rapor (Opsional)" name="watermark_text" :value="old('watermark_text', $activePeriod->watermark_text)" />
                     </div>

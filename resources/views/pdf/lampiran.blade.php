@@ -4,12 +4,16 @@
     <meta charset="utf-8">
     @include('pdf.partials.document-title', ['documentType' => 'Lampiran Rapor'])
     @include('pdf.partials.f4-styles')
+    @php
+        $paperSize = $school->resolvedPaperSize();
+        $isA4 = $paperSize === 'a4';
+    @endphp
     <style>
         .guide-list {
             margin: 8px 0 0;
             padding-left: 20px;
-            font-size: 10.5pt;
-            line-height: 1.55;
+            font-size: {{ $isA4 ? '9.8pt' : '10.5pt' }};
+            line-height: {{ $isA4 ? '1.45' : '1.55' }};
         }
         .guide-list li {
             margin-bottom: 4px;
@@ -45,7 +49,7 @@
     @endphp
 
     <div class="no-print">
-        <span>Cetak Lampiran Rapor F4 (3 halaman per santri)</span>
+        <span>Cetak Lampiran Rapor {{ strtoupper($paperSize) }} (3 halaman per santri)</span>
         <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
@@ -110,16 +114,16 @@
                 <tbody>
                     @for ($rowIdx = 0; $rowIdx < 3; $rowIdx++)
                         <tr>
-                            <td style="height: 155px;"></td>
+                            <td style="height: {{ $isA4 ? 124 : 155 }}px;"></td>
                             <td></td>
                             <td></td>
-                            <td style="vertical-align: top; font-size: 9pt; padding: 8px;">
+                            <td style="vertical-align: top; font-size: {{ $isA4 ? '8.5pt' : '9pt' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 ....................................................<br>
                                 {{ $headmasterLabel }}
-                                <div style="height: 36px;"></div>
+                                <div style="height: {{ $isA4 ? 26 : 36 }}px;"></div>
                                 ....................................................<br>
                                 {{ $parentLabel }}
-                                <div style="height: 32px;"></div>
+                                <div style="height: {{ $isA4 ? 24 : 32 }}px;"></div>
                                 ....................................................
                             </td>
                         </tr>
@@ -154,27 +158,27 @@
                 <tbody>
                     @for ($rowIdx = 0; $rowIdx < 3; $rowIdx++)
                         <tr>
-                            <td style="vertical-align: top; text-align: center; line-height: 1.85; padding: 8px 4px;">
+                            <td style="vertical-align: top; text-align: center; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px 4px' : '8px 4px' }};">
                                 1<br>2<br>3<br>4<br>5
                             </td>
-                            <td style="width: 30%; vertical-align: top; line-height: 1.85; padding: 8px;">
+                            <td style="width: 30%; vertical-align: top; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 Nama Peserta Didik<br>
                                 Nomor Induk<br>
                                 Nama Madrasah<br>
                                 Masuk di Madrasah ini: Tanggal<br>
                                 Tahun Pelajaran
                             </td>
-                            <td style="width: 31%; vertical-align: top; line-height: 1.85; padding: 8px;">
+                            <td style="width: 31%; vertical-align: top; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 : .................................<br>
                                 : .................................<br>
                                 : .................................<br>
                                 : .................................<br>
                                 : .................................
                             </td>
-                            <td style="width: 33%; vertical-align: top; font-size: 9pt; padding: 8px;">
+                            <td style="width: 33%; vertical-align: top; font-size: {{ $isA4 ? '8.5pt' : '9pt' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 ....................................................<br>
                                 {{ $headmasterLabel }}
-                                <div style="height: 82px;"></div>
+                                <div style="height: {{ $isA4 ? 62 : 82 }}px;"></div>
                                 ....................................................
                             </td>
                         </tr>

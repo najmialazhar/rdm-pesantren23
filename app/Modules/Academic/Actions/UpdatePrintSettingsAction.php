@@ -87,6 +87,9 @@ class UpdatePrintSettingsAction
                 'print_homeroom_label' => $resolveText('print_homeroom_label'),
                 'print_parent_label' => $resolveText('print_parent_label'),
                 'print_id_prefix' => $resolveText('print_id_prefix'),
+                'print_paper_size' => in_array($data['print_paper_size'] ?? ($school->print_paper_size ?? 'f4'), ['f4', 'a4'], true)
+                    ? (string) ($data['print_paper_size'] ?? ($school->print_paper_size ?? 'f4'))
+                    : 'f4',
                 'print_show_attachment_watermark' => array_key_exists('print_show_attachment_watermark', $data)
                     ? (bool) $data['print_show_attachment_watermark']
                     : (bool) ($school->print_show_attachment_watermark ?? true),

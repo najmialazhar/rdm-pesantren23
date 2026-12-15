@@ -48,6 +48,7 @@ use Illuminate\Support\Str;
     'print_homeroom_label',
     'print_parent_label',
     'print_id_prefix',
+    'print_paper_size',
     'print_show_attachment_watermark',
     'setup_completed_at',
 ])]
@@ -96,6 +97,7 @@ class SchoolProfile extends Model
             'print_homeroom_label' => 'Wali Kelas',
             'print_parent_label' => 'Orang Tua/Wali',
             'print_id_prefix' => 'NIP.',
+            'print_paper_size' => 'f4',
             'print_show_attachment_watermark' => true,
         ];
     }
@@ -246,6 +248,13 @@ class SchoolProfile extends Model
         $default = self::defaultPrintSettings()[$key] ?? $fallback;
 
         return is_string($default) ? $default : $fallback;
+    }
+
+    public function resolvedPaperSize(): string
+    {
+        $size = strtolower(trim((string) ($this->print_paper_size ?? 'f4')));
+
+        return in_array($size, ['a4', 'f4'], true) ? $size : 'f4';
     }
 
     /**

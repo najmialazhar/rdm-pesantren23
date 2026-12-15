@@ -51,6 +51,7 @@ class UpdatePrintSettingsRequest extends FormRequest
             'print_homeroom_label' => ['nullable', 'string', 'max:80'],
             'print_parent_label' => ['nullable', 'string', 'max:80'],
             'print_id_prefix' => ['nullable', 'string', 'max:20'],
+            'print_paper_size' => ['nullable', Rule::in(['f4', 'a4'])],
             'print_show_attachment_watermark' => ['nullable', 'boolean'],
         ];
     }
