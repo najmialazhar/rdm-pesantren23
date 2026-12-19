@@ -237,3 +237,23 @@ it('mengonversi tanggal UTC dari file cadangan .rdm ke zona waktu aplikasi Asia/
         File::delete([$backupPath, $utcPath]);
     }
 });
+
+it('menampilkan keterangan cakupan data yang di-backup dan di-restore di halaman backup-restore', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $this->actingAs($proktor)
+        ->get(route('access-control.backup'))
+        ->assertOk()
+        ->assertSee('Cakupan Data Backup & Restore (.rdm)')
+        ->assertSee('Data yang Di-backup & Di-restore')
+        ->assertSee('Profil Lembaga & Pengaturan Cetak')
+        ->assertSee('Akademik & Kurikulum')
+        ->assertSee('Rombel & Penugasan Mengajar')
+        ->assertSee('Data Santri & Mutasi')
+        ->assertSee('Penilaian & Nilai Akhir')
+        ->assertSee('Wali Kelas & Ekstrakurikuler')
+        ->assertSee('Ketentuan Restore & Data Tidak Disertakan')
+        ->assertSee('NUPTK atau email');
+});
