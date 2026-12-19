@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Academic\Actions\SyncPeriodAcademicRolesAction;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Homeroom\Actions\SaveExtracurricularAction;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -49,6 +50,19 @@ class RestoreBackupAction
         'extracurriculars' => 'coordinator_id',
     ];
 
+    /**
+     * Kolom bertipe DATE murni agar konversi zona waktu tidak terpotong mundur 1 hari.
+     *
+     * @var list<string>
+     */
+    private const DATE_COLUMNS = [
+        'birth_date',
+        'accepted_date',
+        'transfer_date',
+        'mutation_date',
+        'report_date',
+    ];
+
     public function __construct(
         private readonly RecordActivityAction $activity,
         private readonly SyncPeriodAcademicRolesAction $syncPeriodRoles,
@@ -87,10 +101,14 @@ class RestoreBackupAction
                         continue;
                     }
 
-                    $normalizedRows = array_map(static function (array $row): array {
+                    $timezone = (string) config('app.timezone', 'Asia/Jakarta');
+                    $normalizedRows = array_map(static function (array $row) use ($timezone): array {
                         foreach ($row as $key => $value) {
                             if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $value) === 1) {
-                                $row[$key] = str_replace('T', ' ', substr($value, 0, 19));
+                                $parsed = Carbon::parse($value)->setTimezone($timezone);
+                                $row[$key] = in_array($key, self::DATE_COLUMNS, true)
+                                    ? $parsed->format('Y-m-d')
+                                    : $parsed->format('Y-m-d H:i:s');
                             }
                         }
 

@@ -7,41 +7,41 @@
     @php
         $paperSize = $school->resolvedPaperSize();
         $isA4 = $paperSize === 'a4';
-        $printHeightMm = $isA4 ? 272 : 296;
-        $maxInnerHeightMm = $isA4 ? 256 : 282;
+        $printHeightMm = $isA4 ? 268 : 292;
+        $maxInnerHeightMm = $isA4 ? 266 : 288;
     @endphp
     <style>
-        .nilai-sheet.nilai-dense .kop-table { margin-bottom: 5px; }
+        .nilai-sheet.nilai-dense .kop-table { margin-bottom: 6px; }
         .nilai-sheet.nilai-dense .kop-table td { padding-bottom: 4px; }
-        .nilai-sheet.nilai-dense .kop-logo { width: 68px; height: 68px; }
-        .nilai-sheet.nilai-dense .doc-title { margin: 5px 0; font-size: 10.5pt; }
-        .nilai-sheet.nilai-dense .meta { margin-bottom: 5px; font-size: 9pt; }
-        .nilai-sheet.nilai-dense table.grid { margin-bottom: 6px; font-size: 8.8pt; }
+        .nilai-sheet.nilai-dense .kop-logo { width: 72px; height: 72px; }
+        .nilai-sheet.nilai-dense .doc-title { margin: 6px 0; font-size: 11pt; }
+        .nilai-sheet.nilai-dense .meta { margin-bottom: 6px; font-size: 9.2pt; }
+        .nilai-sheet.nilai-dense table.grid { margin-bottom: 6px; font-size: 9pt; }
         .nilai-sheet.nilai-dense table.grid th,
-        .nilai-sheet.nilai-dense table.grid td { padding: 2.5px 5px; line-height: 1.2; }
-        .nilai-sheet.nilai-dense .signatures { margin-top: 8px; font-size: 9pt; }
-        .nilai-sheet.nilai-dense .sign-space { height: 38px; }
+        .nilai-sheet.nilai-dense table.grid td { padding: 3px 5px; line-height: 1.22; }
+        .nilai-sheet.nilai-dense .signatures { margin-top: 10px; font-size: 9pt; }
+        .nilai-sheet.nilai-dense .sign-space { height: 42px; }
 
         .nilai-sheet.nilai-ultra .kop-table { margin-bottom: 4px; }
         .nilai-sheet.nilai-ultra .kop-table td { padding-bottom: 3px; }
-        .nilai-sheet.nilai-ultra .kop-logo { width: 62px; height: 62px; }
+        .nilai-sheet.nilai-ultra .kop-logo { width: 66px; height: 66px; }
         .nilai-sheet.nilai-ultra .kop-center h2,
         .nilai-sheet.nilai-ultra .kop-center h3 { font-size: 10.5pt; }
-        .nilai-sheet.nilai-ultra .doc-title { margin: 4px 0; font-size: 10pt; }
-        .nilai-sheet.nilai-ultra .meta { margin-bottom: 4px; font-size: 8.5pt; }
+        .nilai-sheet.nilai-ultra .doc-title { margin: 4px 0; font-size: 10.5pt; }
+        .nilai-sheet.nilai-ultra .meta { margin-bottom: 4px; font-size: 8.8pt; }
         .nilai-sheet.nilai-ultra .meta td { padding: 1px 3px; }
-        .nilai-sheet.nilai-ultra table.grid { margin-bottom: 4px; font-size: 8.5pt; }
+        .nilai-sheet.nilai-ultra table.grid { margin-bottom: 5px; font-size: 8.6pt; }
         .nilai-sheet.nilai-ultra table.grid th,
-        .nilai-sheet.nilai-ultra table.grid td { padding: 2px 5px; line-height: 1.15; }
-        .nilai-sheet.nilai-ultra .signatures { margin-top: 6px; font-size: 8.5pt; }
-        .nilai-sheet.nilai-ultra .sign-space { height: 32px; }
+        .nilai-sheet.nilai-ultra table.grid td { padding: 2.2px 5px; line-height: 1.18; }
+        .nilai-sheet.nilai-ultra .signatures { margin-top: 8px; font-size: 8.8pt; }
+        .nilai-sheet.nilai-ultra .sign-space { height: 36px; }
 
         @media print {
             .nilai-sheet {
-                height: {{ $printHeightMm }}mm;
-                max-height: {{ $printHeightMm }}mm;
+                height: auto;
+                max-height: none;
                 min-height: {{ $printHeightMm }}mm;
-                overflow: hidden;
+                overflow: visible;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
@@ -68,9 +68,7 @@
     @foreach ($packets as $packet)
         @php($student = $packet['student'])
         @php($groupedScores = $packet['scores']->groupBy('group'))
-        @php($rowCount = $packet['scores']->count() + $groupedScores->count())
-        @php($densityClass = $rowCount > 18 ? 'nilai-ultra' : ($rowCount > 12 ? 'nilai-dense' : ''))
-        <div class="sheet nilai-sheet {{ $densityClass }} {{ ! $loop->last ? 'page-break' : '' }}">
+        <div class="sheet nilai-sheet {{ ! $loop->last ? 'page-break' : '' }}">
             <div class="sheet-inner">
                 @include('pdf.partials.kop-surat')
 
@@ -152,10 +150,14 @@
                 </table>
             </div>
 
-            @include('pdf.partials.sheet-footer', ['page' => 1])
+            @include('pdf.partials.sheet-footer', ['page' => 1, 'label' => 'Nilai ' . $student->name])
         </div>
     @endforeach
 
-    @include('pdf.partials.fit-single-page', ['selector' => '.nilai-sheet', 'maxHeightMm' => $maxInnerHeightMm])
+    @include('pdf.partials.fit-single-page', [
+        'selector' => '.nilai-sheet',
+        'maxHeightMm' => $maxInnerHeightMm,
+        'densitySteps' => ['nilai-dense', 'nilai-ultra'],
+    ])
 </body>
 </html>

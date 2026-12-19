@@ -20,6 +20,14 @@
             min-height: auto;
             padding: 8mm 10mm 10mm;
         }
+        @media print {
+            .ledger-sheet {
+                width: auto;
+                max-width: none;
+                min-width: 0;
+                padding: 0 0 6mm;
+            }
+        }
         .ledger-sheet .kop-table {
             margin-bottom: 4px;
         }

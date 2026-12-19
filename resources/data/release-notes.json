@@ -13,7 +13,10 @@
         "improvements": [
             "Menampilkan nama lengkap pengguna tanpa terpotong (truncate) pada header aplikasi dan menu dropdown profil (#162).",
             "Mengurutkan daftar santri pada cetak rapor dan leger PDF secara abjad A–Z, meringkas tampilan halaman Leger & Cetak Rapor (/rapor) dengan tautan langsung ke halaman Peringkat, serta menggunakan tanda garis (—) yang lebih rapi pada rapor di luar batas peringkat (#170, #171).",
-            "Tetap mendukung penuh impor nilai format 1-sheet (.xlsx/.csv) dan melewati sheet kosong pada template multi-sheet RDM, serta mengganti tautan Export Ringkas lama di menu Sumatif dengan modal Export Format RDM terpadu (#160, #169)."
+            "Tetap mendukung penuh impor nilai format 1-sheet (.xlsx/.csv) dan melewati sheet kosong pada template multi-sheet RDM, serta mengganti tautan Export Ringkas lama di menu Sumatif dengan modal Export Format RDM terpadu (#160, #169).",
+            "Memperbaiki scaling dan keterbacaan tata letak cetak PDF ukuran A4 lewat pemilihan kepadatan halaman bertahap (normal, dense, compact, ultra), penghapusan double padding print pada sampul dan leger, penyesuaian ukuran huruf dan spasi biodata/lampiran/nilai/rekap/rapor, serta menampilkan label dokumen dan nama santri di sisi kiri footer cetak PDF kecuali sampul (#173).",
+            "Memperbaiki konversi tanggal dan waktu UTC pada file cadangan .rdm saat proses restore agar mengikuti zona waktu aplikasi (Asia/Jakarta) sehingga tanggal lahir, tanggal rapor, dan waktu kirim nilai tetap akurat (#173).",
+            "Menyelaraskan judul kartu dan label badge versi pada Dashboard Admin menjadi Raport Digital dan Raport Digital v.X.X.X (#173)."
         ]
     },
     {

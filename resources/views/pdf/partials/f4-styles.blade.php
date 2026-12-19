@@ -4,10 +4,10 @@
     $isA4 = $paperSize === 'a4';
     $pageWidthMm = $isLandscape ? ($isA4 ? 297 : 330) : ($isA4 ? 210 : 215);
     $pageHeightMm = $isLandscape ? ($isA4 ? 210 : 215) : ($isA4 ? 297 : 330);
-    $marginY = $isLandscape ? ($isA4 ? 8 : 10) : ($isA4 ? 10 : 14);
-    $marginX = $isLandscape ? ($isA4 ? 10 : 12) : ($isA4 ? 12 : 16);
+    $marginY = $isLandscape ? ($isA4 ? 8 : 10) : ($isA4 ? 8 : 14);
+    $marginX = $isLandscape ? ($isA4 ? 9 : 12) : ($isA4 ? 9 : 16);
     $sheetMinHeightMm = $isLandscape ? ($pageHeightMm - 5) : ($pageHeightMm - 10);
-    $printMinHeightMm = $isLandscape ? ($pageHeightMm - ($marginY * 2) - 4) : ($pageHeightMm - ($marginY * 2) - 5);
+    $printMinHeightMm = $isLandscape ? ($pageHeightMm - ($marginY * 2) - 8) : ($pageHeightMm - ($marginY * 2) - 12);
 @endphp
 <style>
     @page {
@@ -159,9 +159,11 @@
         position: absolute;
         left: {{ $marginX }}mm;
         right: {{ $marginX }}mm;
-        bottom: {{ $isA4 ? 7 : 10 }}mm;
+        bottom: {{ $isA4 ? 5 : 10 }}mm;
         display: flex;
-        justify-content: flex-end;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
         font-size: 8.5pt;
         color: #222;
     }
@@ -190,16 +192,19 @@
             page-break-inside: avoid;
         }
         .sheet {
-            width: auto;
+            width: 100%;
+            max-width: {{ $pageWidthMm - ($marginX * 2) }}mm;
             min-height: {{ $printMinHeightMm }}mm;
-            margin: 0;
-            padding: 0 0 10mm;
+            margin: 0 auto;
+            padding: 0;
             box-shadow: none;
+            display: flex;
+            flex-direction: column;
         }
         .sheet-footer {
-            left: 0;
-            right: 0;
-            bottom: 0;
+            position: static;
+            margin-top: auto;
+            padding-top: 4px;
         }
     }
 </style>

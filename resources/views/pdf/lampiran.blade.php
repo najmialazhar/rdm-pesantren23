@@ -12,8 +12,8 @@
         .guide-list {
             margin: 8px 0 0;
             padding-left: 20px;
-            font-size: {{ $isA4 ? '9.8pt' : '10.5pt' }};
-            line-height: {{ $isA4 ? '1.45' : '1.55' }};
+            font-size: 10.5pt;
+            line-height: 1.55;
         }
         .guide-list li {
             margin-bottom: 4px;
@@ -82,7 +82,7 @@
                 <li>Kolom tanggapan orang tua/wali disediakan sebagai umpan balik resmi terhadap capaian belajar santri.</li>
             </ol>
 
-            @include('pdf.partials.sheet-footer', ['page' => 1])
+            @include('pdf.partials.sheet-footer', ['page' => 1, 'label' => 'Lampiran ' . $student->name])
         </div>
 
         {{-- Halaman 2: Keterangan Pindah Madrasah (Keluar) --}}
@@ -114,7 +114,7 @@
                 <tbody>
                     @for ($rowIdx = 0; $rowIdx < 3; $rowIdx++)
                         <tr>
-                            <td style="height: {{ $isA4 ? 124 : 155 }}px;"></td>
+                            <td style="height: {{ $isA4 ? 136 : 155 }}px;"></td>
                             <td></td>
                             <td></td>
                             <td style="vertical-align: top; font-size: {{ $isA4 ? '8.5pt' : '9pt' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
@@ -131,7 +131,7 @@
                 </tbody>
             </table>
 
-            @include('pdf.partials.sheet-footer', ['page' => 2])
+            @include('pdf.partials.sheet-footer', ['page' => 2, 'label' => 'Lampiran ' . $student->name])
         </div>
 
         {{-- Halaman 3: Keterangan Pindah Madrasah (Masuk) --}}
@@ -158,17 +158,17 @@
                 <tbody>
                     @for ($rowIdx = 0; $rowIdx < 3; $rowIdx++)
                         <tr>
-                            <td style="vertical-align: top; text-align: center; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px 4px' : '8px 4px' }};">
+                            <td style="vertical-align: top; text-align: center; line-height: {{ $isA4 ? '1.75' : '1.85' }}; padding: {{ $isA4 ? '6px 4px' : '8px 4px' }};">
                                 1<br>2<br>3<br>4<br>5
                             </td>
-                            <td style="width: 30%; vertical-align: top; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
+                            <td style="width: 30%; vertical-align: top; line-height: {{ $isA4 ? '1.75' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 Nama Peserta Didik<br>
                                 Nomor Induk<br>
                                 Nama Madrasah<br>
                                 Masuk di Madrasah ini: Tanggal<br>
                                 Tahun Pelajaran
                             </td>
-                            <td style="width: 31%; vertical-align: top; line-height: {{ $isA4 ? '1.65' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
+                            <td style="width: 31%; vertical-align: top; line-height: {{ $isA4 ? '1.75' : '1.85' }}; padding: {{ $isA4 ? '6px' : '8px' }};">
                                 : .................................<br>
                                 : .................................<br>
                                 : .................................<br>
@@ -186,7 +186,7 @@
                 </tbody>
             </table>
 
-            @include('pdf.partials.sheet-footer', ['page' => 3])
+            @include('pdf.partials.sheet-footer', ['page' => 3, 'label' => 'Lampiran ' . $student->name])
         </div>
     @endforeach
 </body>

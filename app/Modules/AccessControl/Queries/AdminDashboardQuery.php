@@ -58,10 +58,10 @@ class AdminDashboardQuery
                 ['label' => 'Ekstrakurikuler', 'count' => $extracurricularCount, 'hint' => 'Kegiatan terdaftar', 'route' => 'homeroom.extracurriculars'],
             ],
             'info' => [
-                'title' => 'Info RDM Internal — '.$school->name,
+                'title' => 'Raport Digital — '.$school->name,
                 'period' => $activePeriod?->label() ?? 'Belum dikonfigurasi',
                 'body' => 'Aplikasi terhubung penuh ke database MariaDB untuk pengelolaan nilai harian, PTS/PAS, rekap wali kelas, ekstrakurikuler, leger, dan cetak rapor internal '.$school->name.'.',
-                'version' => 'RDM Internal v'.config('app.version'),
+                'version' => 'Raport Digital v.'.config('app.version'),
             ],
             'search' => $keyword,
             'activities' => $activities,

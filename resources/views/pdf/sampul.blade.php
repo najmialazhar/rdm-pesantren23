@@ -18,14 +18,14 @@
             padding: {{ $isA4 ? '12mm 16mm 14mm' : '18mm 20mm 22mm' }};
         }
         .cover-top-logo {
-            width: {{ $isA4 ? 78 : 92 }}px;
-            height: {{ $isA4 ? 78 : 92 }}px;
+            width: {{ $isA4 ? 86 : 92 }}px;
+            height: {{ $isA4 ? 86 : 92 }}px;
             object-fit: contain;
             margin: 0 auto 8px;
         }
         .cover-main-logo {
-            width: {{ $isA4 ? 124 : 145 }}px;
-            height: {{ $isA4 ? 124 : 145 }}px;
+            width: {{ $isA4 ? 136 : 145 }}px;
+            height: {{ $isA4 ? 136 : 145 }}px;
             object-fit: contain;
             margin: 0 auto;
         }
@@ -58,6 +58,12 @@
         }
         .cover-footer {
             line-height: 1.45;
+        }
+        @media print {
+            .cover-sheet {
+                min-height: {{ $isA4 ? 273 : 298 }}mm;
+                padding: 6mm 8mm;
+            }
         }
     </style>
 </head>

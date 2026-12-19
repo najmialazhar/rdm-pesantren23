@@ -17,7 +17,7 @@ it('menampilkan dashboard admin bersih tanpa menu guru untuk akun proktor murni'
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Dashboard Admin')
-        ->assertSee('Info RDM Internal')
+        ->assertSee('Raport Digital')
         ->assertSee('Aktivitas')
         ->assertSee('Profil Madrasah')
         ->assertDontSee('Mata Pelajaran Diampu')
@@ -99,7 +99,7 @@ it('mengizinkan guru yang merangkap admin berpindah antara mode admin dan mode g
         ->assertOk()
         ->assertSee('Mata Pelajaran Diampu')
         ->assertSee('Aqidah Akhlaq')
-        ->assertDontSee('Info RDM Internal');
+        ->assertDontSee('Raport Digital');
 
     $this->actingAs($guruAdmin)
         ->post(route('workspace-mode.store'), ['mode' => 'admin'])

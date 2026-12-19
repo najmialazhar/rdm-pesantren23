@@ -12,23 +12,23 @@
         .bio-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: {{ $isA4 ? '9.3pt' : '10pt' }};
-            margin-top: {{ $isA4 ? '4px' : '6px' }};
+            font-size: {{ $isA4 ? '9.8pt' : '10pt' }};
+            margin-top: 6px;
         }
         .bio-table td {
-            padding: {{ $isA4 ? '2px 4px' : '3px 4px' }};
+            padding: {{ $isA4 ? '2.5px 4px' : '3px 4px' }};
             vertical-align: top;
         }
         .bio-bottom {
             width: 100%;
-            margin-top: {{ $isA4 ? '14px' : '26px' }};
+            margin-top: {{ $isA4 ? '20px' : '26px' }};
             border-collapse: collapse;
             break-inside: avoid;
             page-break-inside: avoid;
         }
         .photo-box {
-            width: {{ $isA4 ? 25 : 28 }}mm;
-            height: {{ $isA4 ? 34 : 38 }}mm;
+            width: {{ $isA4 ? 27 : 28 }}mm;
+            height: {{ $isA4 ? 36 : 38 }}mm;
             border: 1px solid #000;
             display: flex;
             align-items: center;
@@ -96,14 +96,14 @@
                     <td style="width: 50%; vertical-align: top; padding-left: 18px; font-size: 9.5pt;">
                         {{ $reportPlace }}@if ($formattedDate !== ''), {{ $formattedDate }}@endif<br>
                         {{ $school->printSetting('print_headmaster_label') }}
-                        <div style="height: {{ $isA4 ? 42 : 54 }}px;"></div>
+                        <div style="height: {{ $isA4 ? 48 : 54 }}px;"></div>
                         <strong>{{ $school->mudir ?? '....................................' }}</strong><br>
                         {{ $idPrefix }} {{ $school->mudir_nip ?: '-' }}
                     </td>
                 </tr>
             </table>
 
-            @include('pdf.partials.sheet-footer', ['page' => 1])
+            @include('pdf.partials.sheet-footer', ['page' => 1, 'label' => 'Identitas ' . $student->name])
         </div>
     @endforeach
 </body>
