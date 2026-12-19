@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\AccessControl\Actions\CreateBackupAction;
@@ -197,5 +198,42 @@ it('menggunakan zona waktu Asia/Jakarta dan menandai arsip cadangan terbaru deng
         expect(strpos($html, $newerName))->toBeLessThan(strpos($html, $olderName));
     } finally {
         File::delete([$olderPath, $newerPath]);
+    }
+});
+
+it('mengonversi tanggal UTC dari file cadangan .rdm ke zona waktu aplikasi Asia/Jakarta saat restore', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $backupFilename = app(CreateBackupAction::class)->execute($proktor);
+    $backupPath = storage_path('app/backups/'.$backupFilename);
+    $payload = json_decode(File::get($backupPath), true);
+
+    $payload['tables']['students'][0]['birth_date'] = '2014-02-13T17:00:00.000000Z';
+    $payload['tables']['academic_periods'][0]['report_date'] = '2026-12-18T17:00:00.000000Z';
+    $payload['tables']['teaching_assignments'][0]['submitted_at'] = '2026-12-16T12:39:21.000000Z';
+
+    $utcPath = storage_path('app/backups/utc-'.$backupFilename);
+    File::put($utcPath, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+    try {
+        $upload = new UploadedFile($utcPath, 'utc-backup.rdm', 'application/json', null, true);
+
+        $this->actingAs($proktor)
+            ->post(route('access-control.backup.restore'), [
+                'backup_file' => $upload,
+            ])
+            ->assertRedirect(route('access-control.backup'));
+
+        $studentId = $payload['tables']['students'][0]['id'];
+        $periodId = $payload['tables']['academic_periods'][0]['id'];
+        $assignmentId = $payload['tables']['teaching_assignments'][0]['id'];
+
+        expect(Student::query()->findOrFail($studentId)->birth_date?->format('Y-m-d'))->toBe('2014-02-14')
+            ->and(AcademicPeriod::query()->findOrFail($periodId)->report_date?->format('Y-m-d'))->toBe('2026-12-19')
+            ->and(TeachingAssignment::query()->findOrFail($assignmentId)->submitted_at?->format('Y-m-d H:i:s'))->toBe('2026-12-16 19:39:21');
+    } finally {
+        File::delete([$backupPath, $utcPath]);
     }
 });

@@ -40,7 +40,7 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
     $this->actingAs($proktor)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee("RDM Internal v{$version}")
+        ->assertSee("Raport Digital v.{$version}")
         ->assertSee(route('release-notes.index'));
 
     $backupFile = app(CreateBackupAction::class)->execute($proktor);

@@ -7,54 +7,68 @@
     @php
         $paperSize = $school->resolvedPaperSize();
         $isA4 = $paperSize === 'a4';
-        $printHeightMm = $isA4 ? 272 : 296;
-        $maxInnerHeightMm = $isA4 ? 256 : 282;
+        $printHeightMm = $isA4 ? 268 : 292;
+        $maxInnerHeightMm = $isA4 ? 266 : 288;
     @endphp
     <style>
-        .rapor-sheet.rapor-dense .kop-table { margin-bottom: 5px; }
+        .rapor-sheet .competency-cell { font-size: 8.8pt; line-height: 1.25; }
+
+        .rapor-sheet.rapor-dense .kop-table { margin-bottom: 6px; }
         .rapor-sheet.rapor-dense .kop-table td { padding-bottom: 4px; }
-        .rapor-sheet.rapor-dense .kop-logo { width: 68px; height: 68px; }
-        .rapor-sheet.rapor-dense .doc-title { margin: 5px 0; font-size: 10.5pt; }
-        .rapor-sheet.rapor-dense .meta { margin-bottom: 5px; font-size: 9pt; }
-        .rapor-sheet.rapor-dense table.grid { margin-bottom: 5px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-dense .kop-logo { width: 76px; height: 76px; }
+        .rapor-sheet.rapor-dense .doc-title { margin: 6px 0; font-size: 11pt; }
+        .rapor-sheet.rapor-dense .meta { margin-bottom: 6px; font-size: 9.3pt; }
+        .rapor-sheet.rapor-dense table.grid { margin-bottom: 6px; font-size: 9.2pt; }
         .rapor-sheet.rapor-dense table.grid th,
-        .rapor-sheet.rapor-dense table.grid td { padding: 2.5px 5px; line-height: 1.2; }
-        .rapor-sheet.rapor-dense .section-heading { margin: 5px 0 3px; font-size: 9.5pt; }
-        .rapor-sheet.rapor-dense .box-area { min-height: 36px; padding: 4px 6px; margin-bottom: 5px; font-size: 9pt; }
-        .rapor-sheet.rapor-dense .signatures { margin-top: 10px; font-size: 9pt; }
-        .rapor-sheet.rapor-dense .sign-space { height: 40px; }
+        .rapor-sheet.rapor-dense table.grid td { padding: 3.2px 5px; line-height: 1.24; }
+        .rapor-sheet.rapor-dense .competency-cell { font-size: 8.4pt; line-height: 1.22; }
+        .rapor-sheet.rapor-dense .section-heading { margin: 6px 0 3px; font-size: 9.5pt; }
+        .rapor-sheet.rapor-dense .box-area { min-height: 38px; padding: 5px 7px; margin-bottom: 6px; font-size: 9pt; }
+        .rapor-sheet.rapor-dense .signatures { margin-top: 12px; font-size: 9pt; }
+        .rapor-sheet.rapor-dense .sign-space { height: 42px; }
 
-        .rapor-sheet.rapor-ultra .kop-table { margin-bottom: 3px; }
+        .rapor-sheet.rapor-compact .kop-table { margin-bottom: 5px; }
+        .rapor-sheet.rapor-compact .kop-table td { padding-bottom: 3px; }
+        .rapor-sheet.rapor-compact .kop-logo { width: 70px; height: 70px; }
+        .rapor-sheet.rapor-compact .kop-center h2,
+        .rapor-sheet.rapor-compact .kop-center h3 { font-size: 10.8pt; line-height: 1.18; }
+        .rapor-sheet.rapor-compact .kop-center p { font-size: 8.6pt; }
+        .rapor-sheet.rapor-compact .doc-title { margin: 5px 0; font-size: 10.8pt; }
+        .rapor-sheet.rapor-compact .meta { margin-bottom: 5px; font-size: 9pt; }
+        .rapor-sheet.rapor-compact .meta td { padding: 1.2px 3px; }
+        .rapor-sheet.rapor-compact table.grid { margin-bottom: 5px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-compact table.grid th,
+        .rapor-sheet.rapor-compact table.grid td { padding: 2.5px 4.5px; line-height: 1.2; }
+        .rapor-sheet.rapor-compact .competency-cell { font-size: 8.1pt; line-height: 1.18; }
+        .rapor-sheet.rapor-compact .section-heading { margin: 5px 0 3px; font-size: 9.2pt; }
+        .rapor-sheet.rapor-compact .box-area { min-height: 34px; padding: 4px 6px; margin-bottom: 5px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-compact .signatures { margin-top: 10px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-compact .sign-space { height: 38px; }
+
+        .rapor-sheet.rapor-ultra .kop-table { margin-bottom: 4px; }
         .rapor-sheet.rapor-ultra .kop-table td { padding-bottom: 3px; }
-        .rapor-sheet.rapor-ultra .kop-logo { width: 62px; height: 62px; }
+        .rapor-sheet.rapor-ultra .kop-logo { width: 64px; height: 64px; }
         .rapor-sheet.rapor-ultra .kop-center h2,
-        .rapor-sheet.rapor-ultra .kop-center h3 { font-size: 10pt; line-height: 1.15; }
-        .rapor-sheet.rapor-ultra .kop-center p { font-size: 8pt; }
-        .rapor-sheet.rapor-ultra .doc-title { margin: 3px 0; font-size: 10pt; }
-        .rapor-sheet.rapor-ultra .meta { margin-bottom: 4px; font-size: 8.5pt; }
+        .rapor-sheet.rapor-ultra .kop-center h3 { font-size: 10.5pt; line-height: 1.18; }
+        .rapor-sheet.rapor-ultra .kop-center p { font-size: 8.5pt; }
+        .rapor-sheet.rapor-ultra .doc-title { margin: 4px 0; font-size: 10.5pt; }
+        .rapor-sheet.rapor-ultra .meta { margin-bottom: 5px; font-size: 8.8pt; }
         .rapor-sheet.rapor-ultra .meta td { padding: 1px 3px; }
-        .rapor-sheet.rapor-ultra table.grid { margin-bottom: 4px; font-size: 8.2pt; }
+        .rapor-sheet.rapor-ultra table.grid { margin-bottom: 5px; font-size: 8.5pt; }
         .rapor-sheet.rapor-ultra table.grid th,
-        .rapor-sheet.rapor-ultra table.grid td { padding: 1.8px 4px; line-height: 1.15; }
+        .rapor-sheet.rapor-ultra table.grid td { padding: 2px 4px; line-height: 1.16; }
+        .rapor-sheet.rapor-ultra .competency-cell { font-size: 7.8pt; line-height: 1.15; }
         .rapor-sheet.rapor-ultra .section-heading { margin: 4px 0 2px; font-size: 9pt; }
-        .rapor-sheet.rapor-ultra .box-area { min-height: 30px; padding: 3px 6px; margin-bottom: 4px; font-size: 8.5pt; }
-        .rapor-sheet.rapor-ultra .signatures { margin-top: 8px; font-size: 8.5pt; }
-        .rapor-sheet.rapor-ultra .sign-space { height: 34px; }
-
-        /* Selaraskan ukuran huruf Halaman 2 dengan Halaman 1 saat mapel banyak agar tidak terasa jomplang */
-        .rapor-sheet.rapor-balanced table.grid { margin-bottom: 6px; font-size: 8.6pt; }
-        .rapor-sheet.rapor-balanced table.grid th,
-        .rapor-sheet.rapor-balanced table.grid td { padding: 3px 6px; line-height: 1.25; }
-        .rapor-sheet.rapor-balanced .section-heading { margin: 6px 0 3px; font-size: 9pt; }
-        .rapor-sheet.rapor-balanced .box-area { font-size: 8.6pt; padding: 5px 7px; margin-bottom: 6px; }
-        .rapor-sheet.rapor-balanced .signatures { font-size: 8.8pt; }
+        .rapor-sheet.rapor-ultra .box-area { min-height: 32px; padding: 4px 6px; margin-bottom: 5px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-ultra .signatures { margin-top: 8px; font-size: 8.8pt; }
+        .rapor-sheet.rapor-ultra .sign-space { height: 36px; }
 
         @media print {
             .rapor-sheet {
-                height: {{ $printHeightMm }}mm;
-                max-height: {{ $printHeightMm }}mm;
+                height: auto;
+                max-height: none;
                 min-height: {{ $printHeightMm }}mm;
-                overflow: hidden;
+                overflow: visible;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
@@ -81,13 +95,10 @@
     @foreach ($packets as $packet)
         @php($student = $packet['student'])
         @php($groupedScores = $packet['scores']->groupBy('group'))
-        @php($page1Rows = $packet['scores']->count() + $groupedScores->count())
-        @php($page1Density = $page1Rows > 16 ? 'rapor-ultra' : ($page1Rows > 11 ? 'rapor-dense' : ''))
         @php($page2Rows = $packet['extracurriculars']->count() + $packet['achievements']->count())
-        @php($page2Density = $page2Rows > 8 ? 'rapor-ultra' : ($page2Rows > 5 ? 'rapor-dense' : ($page1Density !== '' ? 'rapor-balanced' : '')))
 
         {{-- Halaman 1: Capaian Hasil Belajar --}}
-        <div class="sheet rapor-sheet page-break {{ $page1Density }}">
+        <div class="sheet rapor-sheet page-break">
             <div class="sheet-inner">
                 @include('pdf.partials.kop-surat')
 
@@ -133,7 +144,7 @@
                                 <tr>
                                     <td>{{ chr(64 + $loop->iteration) }}. {{ $item['subject'] }}</td>
                                     <td class="text-center font-bold">{{ $item['score'] ?? '-' }}</td>
-                                    <td style="font-size: {{ $page1Rows > 16 ? '7.5pt' : ($page1Rows > 11 ? '8pt' : '8.5pt') }};">{{ $item['competency'] ?: '-' }}</td>
+                                    <td class="competency-cell">{{ $item['competency'] ?: '-' }}</td>
                                 </tr>
                             @endforeach
                         @endforeach
@@ -150,17 +161,17 @@
                         <tr>
                             <td colspan="2" class="font-bold">Peringkat</td>
                             <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank'] : '—' }}</td>
-                            <td style="font-size: {{ $page1Rows > 16 ? '7.5pt' : ($page1Rows > 11 ? '8pt' : '8.5pt') }};">{{ $packet['show_rank'] ? 'Peringkat ' . $packet['rank_label'] : '—' }}</td>
+                            <td class="competency-cell">{{ $packet['show_rank'] ? 'Peringkat ' . $packet['rank_label'] : '—' }}</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            @include('pdf.partials.sheet-footer', ['page' => 1])
+            @include('pdf.partials.sheet-footer', ['page' => 1, 'label' => 'Rapor ' . $student->name])
         </div>
 
         {{-- Halaman 2: Ekstrakurikuler, Prestasi, Ketidakhadiran, Catatan, & Tanda Tangan --}}
-        <div class="sheet rapor-sheet {{ ! $loop->last ? 'page-break' : '' }} {{ $page2Density }}">
+        <div class="sheet rapor-sheet {{ ! $loop->last ? 'page-break' : '' }}">
             <div class="sheet-inner">
                 <p class="section-heading">Ekstrakurikuler</p>
                 <table class="grid">
@@ -260,10 +271,14 @@
                 </table>
             </div>
 
-            @include('pdf.partials.sheet-footer', ['page' => 2])
+            @include('pdf.partials.sheet-footer', ['page' => 2, 'label' => 'Rapor ' . $student->name])
         </div>
     @endforeach
 
-    @include('pdf.partials.fit-single-page', ['selector' => '.rapor-sheet', 'maxHeightMm' => $maxInnerHeightMm])
+    @include('pdf.partials.fit-single-page', [
+        'selector' => '.rapor-sheet',
+        'maxHeightMm' => $maxInnerHeightMm,
+        'densitySteps' => ['rapor-dense', 'rapor-compact', 'rapor-ultra'],
+    ])
 </body>
 </html>

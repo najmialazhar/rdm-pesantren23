@@ -7,41 +7,41 @@
     @php
         $paperSize = $school->resolvedPaperSize();
         $isA4 = $paperSize === 'a4';
-        $printHeightMm = $isA4 ? 272 : 296;
-        $maxInnerHeightMm = $isA4 ? 256 : 282;
+        $printHeightMm = $isA4 ? 268 : 292;
+        $maxInnerHeightMm = $isA4 ? 266 : 288;
     @endphp
     <style>
-        .rekap-sheet.rekap-dense .kop-table { margin-bottom: 5px; }
+        .rekap-sheet.rekap-dense .kop-table { margin-bottom: 6px; }
         .rekap-sheet.rekap-dense .kop-table td { padding-bottom: 4px; }
-        .rekap-sheet.rekap-dense .kop-logo { width: 68px; height: 68px; }
-        .rekap-sheet.rekap-dense .doc-title { margin: 5px 0; font-size: 10.5pt; }
-        .rekap-sheet.rekap-dense .meta { margin-bottom: 5px; font-size: 9pt; }
-        .rekap-sheet.rekap-dense table.grid { margin-bottom: 6px; font-size: 8.6pt; }
+        .rekap-sheet.rekap-dense .kop-logo { width: 72px; height: 72px; }
+        .rekap-sheet.rekap-dense .doc-title { margin: 6px 0; font-size: 11pt; }
+        .rekap-sheet.rekap-dense .meta { margin-bottom: 6px; font-size: 9.2pt; }
+        .rekap-sheet.rekap-dense table.grid { margin-bottom: 6px; font-size: 8.8pt; }
         .rekap-sheet.rekap-dense table.grid th,
-        .rekap-sheet.rekap-dense table.grid td { padding: 2.2px 4px; line-height: 1.18; }
-        .rekap-sheet.rekap-dense .signatures { margin-top: 8px; font-size: 9pt; }
-        .rekap-sheet.rekap-dense .sign-space { height: 38px; }
+        .rekap-sheet.rekap-dense table.grid td { padding: 2.8px 4px; line-height: 1.22; }
+        .rekap-sheet.rekap-dense .signatures { margin-top: 10px; font-size: 9pt; }
+        .rekap-sheet.rekap-dense .sign-space { height: 42px; }
 
         .rekap-sheet.rekap-ultra .kop-table { margin-bottom: 4px; }
         .rekap-sheet.rekap-ultra .kop-table td { padding-bottom: 3px; }
-        .rekap-sheet.rekap-ultra .kop-logo { width: 62px; height: 62px; }
+        .rekap-sheet.rekap-ultra .kop-logo { width: 66px; height: 66px; }
         .rekap-sheet.rekap-ultra .kop-center h2,
         .rekap-sheet.rekap-ultra .kop-center h3 { font-size: 10.5pt; }
-        .rekap-sheet.rekap-ultra .doc-title { margin: 4px 0; font-size: 10pt; }
-        .rekap-sheet.rekap-ultra .meta { margin-bottom: 4px; font-size: 8.5pt; }
+        .rekap-sheet.rekap-ultra .doc-title { margin: 4px 0; font-size: 10.5pt; }
+        .rekap-sheet.rekap-ultra .meta { margin-bottom: 4px; font-size: 8.8pt; }
         .rekap-sheet.rekap-ultra .meta td { padding: 1px 3px; }
-        .rekap-sheet.rekap-ultra table.grid { margin-bottom: 4px; font-size: 8.2pt; }
+        .rekap-sheet.rekap-ultra table.grid { margin-bottom: 5px; font-size: 8.5pt; }
         .rekap-sheet.rekap-ultra table.grid th,
-        .rekap-sheet.rekap-ultra table.grid td { padding: 1.8px 4px; line-height: 1.14; }
-        .rekap-sheet.rekap-ultra .signatures { margin-top: 6px; font-size: 8.5pt; }
-        .rekap-sheet.rekap-ultra .sign-space { height: 32px; }
+        .rekap-sheet.rekap-ultra table.grid td { padding: 2px 4px; line-height: 1.16; }
+        .rekap-sheet.rekap-ultra .signatures { margin-top: 8px; font-size: 8.8pt; }
+        .rekap-sheet.rekap-ultra .sign-space { height: 36px; }
 
         @media print {
             .rekap-sheet {
-                height: {{ $printHeightMm }}mm;
-                max-height: {{ $printHeightMm }}mm;
+                height: auto;
+                max-height: none;
                 min-height: {{ $printHeightMm }}mm;
-                overflow: hidden;
+                overflow: visible;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
@@ -65,9 +65,7 @@
         @php($student = $packet['student'])
         @php($recapRows = collect($recap['rows'] ?? [])->groupBy('group'))
         @php($totals = $recap['column_totals'] ?? [])
-        @php($rowCount = collect($recap['rows'] ?? [])->count() + $recapRows->count())
-        @php($densityClass = $rowCount > 20 ? 'rekap-ultra' : ($rowCount > 14 ? 'rekap-dense' : ''))
-        <div class="sheet rekap-sheet {{ $densityClass }} {{ ! $loop->last ? 'page-break' : '' }}">
+        <div class="sheet rekap-sheet {{ ! $loop->last ? 'page-break' : '' }}">
             <div class="sheet-inner">
                 @include('pdf.partials.kop-surat')
 
@@ -150,10 +148,14 @@
                 </table>
             </div>
 
-            @include('pdf.partials.sheet-footer', ['page' => 1])
+            @include('pdf.partials.sheet-footer', ['page' => 1, 'label' => 'Rekap ' . $student->name])
         </div>
     @endforeach
 
-    @include('pdf.partials.fit-single-page', ['selector' => '.rekap-sheet', 'maxHeightMm' => $maxInnerHeightMm])
+    @include('pdf.partials.fit-single-page', [
+        'selector' => '.rekap-sheet',
+        'maxHeightMm' => $maxInnerHeightMm,
+        'densitySteps' => ['rekap-dense', 'rekap-ultra'],
+    ])
 </body>
 </html>
