@@ -147,6 +147,8 @@
                     </x-ui.button>
                 </x-slot:actions>
 
+                <x-ui.pagination :paginator="$subjectGroups" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -194,6 +196,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$subjectGroups" />
             </x-ui.card>
 
             <x-ui.modal id="modal-tambah-kelompok" title="Tambah Kelompok Mata Pelajaran">
@@ -201,7 +205,7 @@
                     @csrf
                     <x-ui.input type="hidden" name="curriculum_id" :value="$selectedCurriculum?->id" />
                     <x-ui.input label="Nama Kelompok" name="name" :value="old('name')" placeholder="Contoh: Muatan Pesantren / Kelompok A" required />
-                    <x-ui.input label="Urutan Tampil di Rapor" name="sort_order" type="number" :value="old('sort_order', $subjectGroups->count() + 1)" min="1" required />
+                    <x-ui.input label="Urutan Tampil di Rapor" name="sort_order" type="number" :value="old('sort_order', $subjectGroups->total() + 1)" min="1" required />
 
                     <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
                         <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-tambah-kelompok').close()">Tutup</x-ui.button>
@@ -225,6 +229,8 @@
                         Tambah Mata Pelajaran
                     </x-ui.button>
                 </x-slot:actions>
+
+                <x-ui.pagination :paginator="$subjects" position="top" />
 
                 <x-ui.table zebra>
                     <thead>
@@ -283,6 +289,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$subjects" />
             </x-ui.card>
 
             <x-ui.modal id="modal-tambah-mapel" title="Tambah Mata Pelajaran & KKM">

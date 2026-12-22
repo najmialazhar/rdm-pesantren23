@@ -18,6 +18,8 @@
                     </x-slot:actions>
                 @endif
 
+                <x-ui.pagination :paginator="$subjectProgress" pageName="page" perPageParam="per_page" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -62,6 +64,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$subjectProgress" pageName="page" perPageParam="per_page" />
             </x-ui.card>
 
             <x-ui.card title="Rekap Absensi, Ekstrakurikuler, Sikap & Catatan Wali Kelas" subtitle="Ringkasan data non-akademik sebelum cetak leger dan rapor" icon="assignment">
@@ -73,6 +77,8 @@
                         Catatan Wali Kelas
                     </x-ui.button>
                 </x-slot:actions>
+
+                <x-ui.pagination :paginator="$students" pageName="students_page" perPageParam="students_per_page" position="top" />
 
                 <x-ui.table zebra>
                     <thead>
@@ -112,6 +118,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$students" pageName="students_page" perPageParam="students_per_page" />
             </x-ui.card>
         @endif
     </div>

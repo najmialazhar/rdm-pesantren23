@@ -61,6 +61,8 @@
         </x-ui.card>
 
         <x-ui.card title="Riwayat Pindah Kelas" subtitle="Catatan perpindahan rombel pada tahun pelajaran berjalan" icon="assignment">
+            <x-ui.pagination :paginator="$transfers" position="top" />
+
             <x-ui.table zebra>
                 <thead>
                     <tr>
@@ -89,6 +91,8 @@
                     @endforelse
                 </tbody>
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$transfers" />
         </x-ui.card>
     </div>
 </x-layouts::app>

@@ -32,6 +32,8 @@
                     @method('PUT')
                     <x-ui.input type="hidden" name="classroom_id" :value="$selectedClassroom->id" />
 
+                    <div x-data="rdmClientTable({ totalRows: {{ $assignmentRows->count() }} })" class="space-y-2">
+                    <x-ui.client-pagination selectId="assignments-per-page" position="top" />
                     <x-ui.table zebra>
                         <thead>
                             <tr>
@@ -45,7 +47,7 @@
                         <tbody>
                             @forelse ($assignmentRows as $row)
                                 @php($subject = $row['subject'])
-                                <tr>
+                                <tr x-show="isRowVisible({{ $loop->index }})">
                                     <td class="font-mono text-xs">{{ $subject->code }}</td>
                                     <td class="font-medium">{{ $subject->name }}</td>
                                     <td><x-ui.badge variant="neutral" size="xs">{{ $subject->group?->name ?? '—' }}</x-ui.badge></td>
@@ -67,6 +69,9 @@
                             @endforelse
                         </tbody>
                     </x-ui.table>
+
+                    <x-ui.client-pagination selectId="assignments-per-page" />
+                    </div>
 
                     @if ($assignmentRows->isNotEmpty())
                         <div class="flex justify-end border-t border-base-300 pt-3">

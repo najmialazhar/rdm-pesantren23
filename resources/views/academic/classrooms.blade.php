@@ -12,6 +12,8 @@
                 @csrf
                 @method('PUT')
 
+                <div x-data="rdmClientTable({ totalRows: {{ $classrooms->count() }} })" class="space-y-2">
+                <x-ui.client-pagination selectId="classrooms-per-page" position="top" />
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -25,7 +27,7 @@
                     </thead>
                     <tbody>
                         @forelse ($classrooms as $classroom)
-                            <tr>
+                            <tr x-show="isRowVisible({{ $loop->index }})">
                                 <td class="font-semibold">{{ $classroom->name }}</td>
                                 <td>Kelas {{ $classroom->grade_level }}</td>
                                 <td class="w-56">
@@ -94,6 +96,9 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.client-pagination selectId="classrooms-per-page" />
+                </div>
 
                 @if ($classrooms->isNotEmpty())
                     <div class="flex justify-end border-t border-base-300 pt-3">

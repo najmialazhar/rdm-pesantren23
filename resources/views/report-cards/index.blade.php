@@ -40,6 +40,9 @@
                 @endif
 
                 <form method="GET" action="{{ route('report-cards.index') }}" class="grid gap-3 md:grid-cols-12 md:items-end">
+                    @if (($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="per_page" :value="$perPage" />
+                    @endif
                     <div class="md:col-span-2">
                         <x-ui.select label="Tingkat" name="tingkat" onchange="this.form.submit()">
                             @foreach ($gradeLevels as $level)
@@ -69,6 +72,8 @@
                     </div>
                 </form>
 
+                <x-ui.pagination :paginator="$filteredPackets" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -84,7 +89,7 @@
                         @forelse ($filteredPackets as $packet)
                             @php($student = $packet['student'])
                             <tr>
-                                <td class="font-mono text-xs">{{ $loop->iteration }}</td>
+                                <td class="font-mono text-xs">{{ ($filteredPackets->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? $student->nis }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
                                 <td>{{ $student->gender }}</td>
@@ -120,6 +125,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$filteredPackets" />
             </x-ui.card>
         @endif
     </div>

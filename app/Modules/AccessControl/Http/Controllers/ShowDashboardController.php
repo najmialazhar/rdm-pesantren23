@@ -6,6 +6,7 @@ use App\Modules\AccessControl\Actions\ResolveWorkspaceModeAction;
 use App\Modules\AccessControl\Queries\AdminDashboardQuery;
 use App\Modules\AccessControl\Queries\SidebarNavigationQuery;
 use App\Modules\AccessControl\Queries\TeacherDashboardQuery;
+use App\Shared\Support\TablePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -26,14 +27,20 @@ class ShowDashboardController
         );
 
         $search = $request->query('q');
+        $adminData = $workspaceContext['mode'] === 'admin'
+            ? $adminQuery->get(is_string($search) ? $search : null)
+            : null;
+
+        if ($adminData !== null) {
+            $adminData['activities'] = TablePaginator::paginate($adminData['activities'], $request);
+            $adminData['perPage'] = TablePaginator::resolvePerPage($request);
+        }
 
         return view('access-control.dashboard', [
             'user' => $user,
             'roles' => $user->roles,
             'workspaceContext' => $workspaceContext,
-            'adminData' => $workspaceContext['mode'] === 'admin'
-                ? $adminQuery->get(is_string($search) ? $search : null)
-                : null,
+            'adminData' => $adminData,
             'teacherData' => $workspaceContext['mode'] !== 'admin'
                 ? $teacherQuery->get($user)
                 : $sidebarQuery->forTeacherSidebar($user),

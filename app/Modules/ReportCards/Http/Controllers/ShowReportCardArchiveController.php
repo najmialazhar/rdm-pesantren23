@@ -4,6 +4,7 @@ namespace App\Modules\ReportCards\Http\Controllers;
 
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\ReportCards\Queries\ReportCardsQuery;
+use App\Shared\Support\TablePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -40,6 +41,8 @@ class ShowReportCardArchiveController
                 'assignments' => collect(),
                 'ledgerRows' => collect(),
                 'search' => '',
+                'perPage' => TablePaginator::DEFAULT_PER_PAGE,
+                'ledgerPerPage' => TablePaginator::DEFAULT_PER_PAGE,
             ]);
         }
 
@@ -60,9 +63,13 @@ class ShowReportCardArchiveController
             $search,
             $selectedPeriod->id,
         );
+        $data['filteredPackets'] = TablePaginator::paginate($data['filteredPackets'], $request, 'page', 'per_page');
+        $data['ledgerRows'] = TablePaginator::paginate($data['ledgerRows'], $request, 'ledger_page', 'ledger_per_page');
 
         return view('report-cards.archive', array_merge($data, [
             'archivePeriods' => $archivePeriods,
+            'perPage' => TablePaginator::resolvePerPage($request, 'per_page'),
+            'ledgerPerPage' => TablePaginator::resolvePerPage($request, 'ledger_per_page'),
         ]));
     }
 }

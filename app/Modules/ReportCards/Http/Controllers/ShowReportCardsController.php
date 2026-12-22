@@ -3,6 +3,7 @@
 namespace App\Modules\ReportCards\Http\Controllers;
 
 use App\Modules\ReportCards\Queries\ReportCardsQuery;
+use App\Shared\Support\TablePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -16,13 +17,17 @@ class ShowReportCardsController
         $previewStudentId = $request->integer('santri') ?: null;
         $search = $request->string('q')->trim()->value() ?: null;
 
-        return view('report-cards.index', $query->get(
+        $data = $query->get(
             $request->user(),
             $classroomId,
             $previewStudentId,
             $gradeLevel,
             $search,
             $periodId,
-        ));
+        );
+        $data['filteredPackets'] = TablePaginator::paginate($data['filteredPackets'], $request);
+        $data['perPage'] = TablePaginator::resolvePerPage($request);
+
+        return view('report-cards.index', $data);
     }
 }

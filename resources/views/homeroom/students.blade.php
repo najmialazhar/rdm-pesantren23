@@ -6,6 +6,8 @@
             </x-ui.card>
         @else
             <x-ui.card :title="'Data Santri Kelas Binaan — ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ada') . ' • Khusus santri rombel ' . $classroom->name" icon="groups">
+                <x-ui.pagination :paginator="$students" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -37,6 +39,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$students" />
             </x-ui.card>
         @endif
     </div>

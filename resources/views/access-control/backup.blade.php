@@ -9,6 +9,8 @@
                     </form>
                 </x-slot:actions>
 
+                <x-ui.pagination :paginator="$archives" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -51,6 +53,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$archives" />
             </x-ui.card>
 
             <x-ui.card title="Restore Data" subtitle="Unggah file .rdm hasil unduhan untuk memulihkan data" icon="upload">

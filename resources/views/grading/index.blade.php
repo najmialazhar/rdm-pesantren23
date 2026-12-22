@@ -75,6 +75,8 @@
                         </x-ui.alert>
                     @endif
 
+                    <x-ui.pagination :paginator="$paginatedRows" position="top" />
+
                     <x-ui.table zebra pinRows>
                         <thead>
                             <tr>
@@ -93,7 +95,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($rows as $row)
+                            @forelse ($paginatedRows as $row)
                                 @php($competencyText = $row['competency'] ?? '')
                                 @php($hasRemedialNote = str_contains($competencyText, 'Perlu bimbingan'))
                                 <tr>
@@ -138,6 +140,8 @@
                             @endforelse
                         </tbody>
                     </x-ui.table>
+
+                    <x-ui.pagination :paginator="$paginatedRows" />
                 </x-ui.card>
 
                 <x-ui.modal id="modal-capaian-kompetensi" title="Atur Capaian Kompetensi Santri" maxWidth="4xl">

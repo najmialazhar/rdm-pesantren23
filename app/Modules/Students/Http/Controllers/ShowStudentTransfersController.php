@@ -5,13 +5,16 @@ namespace App\Modules\Students\Http\Controllers;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Queries\StudentsQuery;
+use App\Shared\Support\TablePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class ShowStudentTransfersController
 {
-    public function __invoke(StudentsQuery $query): View
+    public function __invoke(Request $request, StudentsQuery $query): View
     {
         $data = $query->get();
+        $data['transfers'] = TablePaginator::paginate($data['transfers'], $request);
 
         $studentGrades = [];
         $studentClassrooms = [];

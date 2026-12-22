@@ -9,18 +9,10 @@
 
             @php($ekskulSearchIndex = $extracurricularsMaster->map(static fn ($item): string => mb_strtolower(trim($item->name.' '.($item->coordinator?->name ?? '').' '.($item->schedule ?? ''))))->values())
             <div
-                x-data="{
-                    keyword: '',
+                x-data="rdmClientTable({
+                    hasFilter: true,
                     items: @js($ekskulSearchIndex),
-                    matches(text) {
-                        const q = this.keyword.trim().toLowerCase();
-                        return q === '' || text.includes(q);
-                    },
-                    get hasMatch() {
-                        const q = this.keyword.trim().toLowerCase();
-                        return q === '' ? this.items.length > 0 : this.items.some((text) => text.includes(q));
-                    }
-                }"
+                })"
                 class="space-y-4"
             >
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -29,6 +21,8 @@
                         <x-ui.input id="cari-ekskul" size="sm" x-model="keyword" x-on:keydown.enter.prevent placeholder="Cari nama ekskul atau pembina..." />
                     </div>
                 </div>
+
+                <x-ui.client-pagination selectId="ekskul-per-page" position="top" />
 
                 <x-ui.table zebra>
                     <thead>
@@ -41,8 +35,7 @@
                     </thead>
                     <tbody>
                         @forelse ($extracurricularsMaster as $item)
-                            @php($rowText = mb_strtolower(trim($item->name.' '.($item->coordinator?->name ?? '').' '.($item->schedule ?? ''))))
-                            <tr x-show="matches(@js($rowText))">
+                            <tr x-show="isRowVisible({{ $loop->index }})">
                                 <td class="text-xs font-semibold text-base-content/70">{{ $loop->iteration }}</td>
                                 <td>
                                     <div class="font-medium">{{ $item->name }}</div>
@@ -100,6 +93,8 @@
                         @endif
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.client-pagination selectId="ekskul-per-page" />
             </div>
         </x-ui.card>
 
