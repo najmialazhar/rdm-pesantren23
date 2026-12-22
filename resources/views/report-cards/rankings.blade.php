@@ -80,6 +80,9 @@
                 @endphp
 
                 <form method="GET" action="{{ route('report-cards.rankings') }}" class="grid gap-3 md:grid-cols-12 md:items-end">
+                    @if (($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="per_page" :value="$perPage" />
+                    @endif
                     @if ($hasPeriodSelect)
                         <div class="{{ $periodColSpan }}">
                             <x-ui.select label="Periode" name="periode" onchange="this.form.submit()">
@@ -219,7 +222,9 @@
                 </x-ui.card>
             @endif
 
-            <x-ui.card :title="'Daftar Peringkat Lengkap — ' . $scopeTitle" :subtitle="'Menampilkan ' . $filteredRows->count() . ' dari ' . $rankedRows->count() . ' santri'">
+            <x-ui.card :title="'Daftar Peringkat Lengkap — ' . $scopeTitle" :subtitle="'Menampilkan ' . $filteredRows->total() . ' dari ' . $rankedRows->count() . ' santri'">
+                <x-ui.pagination :paginator="$filteredRows" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -292,6 +297,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$filteredRows" />
             </x-ui.card>
         @endif
     </div>

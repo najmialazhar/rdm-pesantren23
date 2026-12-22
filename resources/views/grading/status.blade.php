@@ -31,6 +31,8 @@
                 </div>
             </div>
 
+            <x-ui.pagination :paginator="$rows" position="top" />
+
             <x-ui.table zebra>
                 <thead>
                     <tr>
@@ -75,6 +77,8 @@
                     @endforelse
                 </tbody>
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$rows" />
         </x-ui.card>
     </div>
 </x-layouts::app>

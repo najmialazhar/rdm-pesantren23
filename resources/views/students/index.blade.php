@@ -16,16 +16,18 @@
                 </x-ui.button>
             </x-slot:actions>
 
-            @php($studentSearchIndex = $enrollments->map(static fn ($enrollment): string => mb_strtolower(($enrollment->student->nis ?? '').' '.($enrollment->student->nisn ?? '').' '.$enrollment->student->name))->values())
+            @php($studentSearchIndex = $enrollments->getCollection()->map(static fn ($enrollment): string => mb_strtolower(($enrollment->student->nis ?? '').' '.($enrollment->student->nisn ?? '').' '.$enrollment->student->name))->values())
             <div
                 x-data="{
                     keyword: @js($search),
+                    liveFilter: @js(! $enrollments->hasPages()),
                     items: @js($studentSearchIndex),
                     matches(text) {
                         const q = this.keyword.trim().toLowerCase();
                         return q === '' || text.includes(q);
                     },
                     get hasMatch() {
+                        if (!this.liveFilter) return this.items.length > 0;
                         const q = this.keyword.trim().toLowerCase();
                         return q === '' ? this.items.length > 0 : this.items.some((text) => text.includes(q));
                     }
@@ -33,6 +35,9 @@
                 class="space-y-4"
             >
                 <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-end gap-3">
+                    @if (($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="per_page" :value="$perPage" />
+                    @endif
                     <div class="w-full max-w-xs">
                         <x-ui.select label="Filter Rombel" name="rombel" placeholder="Semua Rombel" onchange="this.form.submit()">
                             @foreach ($classrooms as $classroom)
@@ -41,16 +46,19 @@
                         </x-ui.select>
                     </div>
                     <div class="w-full max-w-xs">
-                        <x-ui.input label="Cari Santri" id="cari-santri" x-model="keyword" x-on:keydown.enter.prevent placeholder="NIS, NISN, atau nama..." />
+                        <x-ui.input label="Cari Santri" id="cari-santri" name="q" :value="$search" x-model="keyword" placeholder="NIS, NISN, atau nama..." />
                     </div>
+                    <x-ui.button type="submit" variant="neutral" size="sm" icon="search">Cari</x-ui.button>
                     @if ($selectedClassroomId !== null || $search !== '')
-                        <x-ui.button :href="route('students.index')" variant="ghost" size="sm">Reset</x-ui.button>
+                        <x-ui.button :href="route('students.index', ($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE ? ['per_page' => $perPage] : [])" variant="ghost" size="sm">Reset</x-ui.button>
                     @else
                         <x-ui.button type="button" variant="ghost" size="sm" x-cloak x-show="keyword.trim() !== ''" x-on:click="keyword = ''">
                             Reset
                         </x-ui.button>
                     @endif
                 </form>
+
+                <x-ui.pagination :paginator="$enrollments" position="top" />
 
                 <x-ui.table zebra>
                     <thead>
@@ -69,7 +77,7 @@
                         @forelse ($enrollments as $enrollment)
                             @php($student = $enrollment->student)
                             @php($searchHaystack = mb_strtolower(($student->nis ?? '').' '.($student->nisn ?? '').' '.$student->name))
-                            <tr x-show="matches(@js($searchHaystack))">
+                            <tr x-show="!liveFilter || matches(@js($searchHaystack))">
                                 <td class="font-mono text-xs">{{ $student->nis ?? '—' }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? '—' }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
@@ -107,13 +115,15 @@
                                 <td colspan="8" class="text-center text-sm text-base-content/60">Belum ada data santri aktif yang sesuai filter.</td>
                             </tr>
                         @endforelse
-                        @if ($enrollments->isNotEmpty())
+                        @if ($enrollments->isNotEmpty() && ! $enrollments->hasPages())
                             <tr x-cloak x-show="!hasMatch">
                                 <td colspan="8" class="text-center text-sm text-base-content/60">Tidak ada santri yang sesuai dengan kata kunci pencarian.</td>
                             </tr>
                         @endif
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$enrollments" />
             </div>
         </x-ui.card>
 

@@ -119,6 +119,14 @@
             <path d="M6 9l6 6 6-6" />
             @break
 
+        @case('chevron_left')
+            <path d="M15 18l-6-6 6-6" />
+            @break
+
+        @case('chevron_right')
+            <path d="M9 18l6-6-6-6" />
+            @break
+
         @case('menu')
             <path d="M4 6h16M4 12h16M4 18h16" />
             @break

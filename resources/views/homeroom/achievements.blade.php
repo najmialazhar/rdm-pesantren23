@@ -12,6 +12,8 @@
                     </x-ui.button>
                 </x-slot:actions>
 
+                <x-ui.pagination :paginator="$achievements" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -52,6 +54,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$achievements" />
             </x-ui.card>
 
             <x-ui.modal id="modal-tambah-prestasi" title="Tambah Prestasi Santri">

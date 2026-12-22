@@ -40,7 +40,7 @@ class AdminDashboardQuery
                 });
             })
             ->orderByDesc('id')
-            ->limit(25)
+            ->limit(500)
             ->get()
             ->map(static fn (ActivityLog $log): array => [
                 'actor' => $log->actor_label.' — '.$log->description,
@@ -60,7 +60,7 @@ class AdminDashboardQuery
             'info' => [
                 'title' => 'Raport Digital — '.$school->name,
                 'period' => $activePeriod?->label() ?? 'Belum dikonfigurasi',
-                'body' => 'Aplikasi terhubung penuh ke database MariaDB untuk pengelolaan nilai harian, PTS/PAS, rekap wali kelas, ekstrakurikuler, leger, dan cetak rapor internal '.$school->name.'.',
+                'body' => 'Aplikasi rapor digital terpadu untuk pengelolaan nilai harian, PTS/PAS, rekap wali kelas, ekstrakurikuler, leger, dan cetak rapor internal '.$school->name.'.',
                 'version' => 'Raport Digital v.'.config('app.version'),
             ],
             'search' => $keyword,

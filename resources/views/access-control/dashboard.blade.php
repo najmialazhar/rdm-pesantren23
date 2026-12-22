@@ -62,14 +62,19 @@
 
             <x-ui.card title="Aktivitas" subtitle="Catatan masuk sistem dan perubahan administrasi terbaru" icon="assignment">
                 <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-end gap-2">
+                    @if (($adminData['perPage'] ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="per_page" :value="$adminData['perPage']" />
+                    @endif
                     <div class="w-full max-w-xs">
                         <x-ui.input label="Cari Aktivitas" name="q" :value="$adminData['search']" placeholder="Cari nama pengguna atau peran..." />
                     </div>
                     <x-ui.button type="submit" variant="neutral" size="sm" icon="search">Cari</x-ui.button>
                     @if ($adminData['search'] !== '')
-                        <x-ui.button :href="route('dashboard')" variant="ghost" size="sm">Reset</x-ui.button>
+                        <x-ui.button :href="route('dashboard', ($adminData['perPage'] ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE ? ['per_page' => $adminData['perPage']] : [])" variant="ghost" size="sm">Reset</x-ui.button>
                     @endif
                 </form>
+
+                <x-ui.pagination :paginator="$adminData['activities']" position="top" />
 
                 <x-ui.table zebra>
                     <thead>
@@ -101,6 +106,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$adminData['activities']" />
             </x-ui.card>
         </div>
     @else

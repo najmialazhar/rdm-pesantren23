@@ -31,6 +31,12 @@
                 </x-ui.alert>
 
                 <form method="GET" action="{{ route('report-cards.archive') }}" class="grid gap-3 md:grid-cols-12 md:items-end">
+                    @if (($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="per_page" :value="$perPage" />
+                    @endif
+                    @if (($ledgerPerPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                        <x-ui.input type="hidden" name="ledger_per_page" :value="$ledgerPerPage" />
+                    @endif
                     <div class="md:col-span-3">
                         <x-ui.select label="Periode Arsip" name="periode" onchange="this.form.submit()">
                             @foreach ($archivePeriods as $periodOption)
@@ -69,6 +75,8 @@
                     </div>
                 </form>
 
+                <x-ui.pagination :paginator="$filteredPackets" pageName="page" perPageParam="per_page" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -84,7 +92,7 @@
                         @forelse ($filteredPackets as $packet)
                             @php($student = $packet['student'])
                             <tr>
-                                <td class="font-mono text-xs">{{ $loop->iteration }}</td>
+                                <td class="font-mono text-xs">{{ ($filteredPackets->firstItem() ?? 1) + $loop->index }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? $student->nis ?? '—' }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
                                 <td>{{ $student->gender }}</td>
@@ -120,9 +128,13 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$filteredPackets" pageName="page" perPageParam="per_page" />
             </x-ui.card>
 
             <x-ui.card :title="'Leger Nilai Arsip — ' . $classroom->name . ' (' . $activePeriod->label() . ')'" subtitle="Rekap nilai seluruh santri dan peringkat pada periode arsip">
+                <x-ui.pagination :paginator="$ledgerRows" pageName="ledger_page" perPageParam="ledger_per_page" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -157,6 +169,8 @@
                         @endforelse
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.pagination :paginator="$ledgerRows" pageName="ledger_page" perPageParam="ledger_per_page" />
             </x-ui.card>
         @endif
     </div>

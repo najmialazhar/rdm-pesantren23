@@ -44,6 +44,8 @@
                     @csrf
                     @method('PUT')
 
+                    <div x-data="rdmClientTable({ totalRows: {{ $extracurricularMembers->count() }} })" class="space-y-2">
+                    <x-ui.client-pagination selectId="ekskul-duty-per-page" position="top" />
                     <x-ui.table zebra>
                         <thead>
                             <tr>
@@ -59,7 +61,7 @@
                         <tbody>
                             @forelse ($extracurricularMembers as $member)
                                 @php($currentEnrollment = $member->student?->enrollments?->first())
-                                <tr>
+                                <tr x-show="isRowVisible({{ $loop->index }})">
                                     <td class="whitespace-nowrap font-mono text-xs tabular-nums">{{ $member->student?->nisn ?? $member->student?->nis ?? '—' }}</td>
                                     <td class="whitespace-nowrap font-medium">{{ $member->student?->name ?? '—' }}</td>
                                     <td><x-ui.badge variant="neutral" size="xs">{{ $currentEnrollment?->classroom?->name ?? '—' }}</x-ui.badge></td>
@@ -117,6 +119,9 @@
                             @endforelse
                         </tbody>
                     </x-ui.table>
+
+                    <x-ui.client-pagination selectId="ekskul-duty-per-page" />
+                    </div>
 
                     @if ($extracurricularMembers->isNotEmpty())
                         <div class="flex justify-end border-t border-base-300 pt-3">

@@ -14,14 +14,19 @@
             </x-slot:actions>
 
             <form method="GET" action="{{ route('users.index') }}" class="flex flex-wrap items-end gap-2">
+                @if (($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE)
+                    <x-ui.input type="hidden" name="per_page" :value="$perPage" />
+                @endif
                 <div class="w-full max-w-xs">
                     <x-ui.input label="Cari Guru / Staf" name="q" :value="$search" placeholder="Nama, email, NUPTK, atau NIK..." />
                 </div>
                 <x-ui.button type="submit" variant="neutral" size="sm" icon="search">Cari</x-ui.button>
                 @if ($search !== '')
-                    <x-ui.button :href="route('users.index')" variant="ghost" size="sm">Reset</x-ui.button>
+                    <x-ui.button :href="route('users.index', ($perPage ?? 20) !== \App\Shared\Support\TablePaginator::DEFAULT_PER_PAGE ? ['per_page' => $perPage] : [])" variant="ghost" size="sm">Reset</x-ui.button>
                 @endif
             </form>
+
+            <x-ui.pagination :paginator="$users" position="top" />
 
             <x-ui.table zebra>
                 <thead>
@@ -185,6 +190,8 @@
                     @endforelse
                 </tbody>
             </x-ui.table>
+
+            <x-ui.pagination :paginator="$users" />
         </x-ui.card>
 
         <x-ui.modal

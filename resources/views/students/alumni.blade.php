@@ -16,20 +16,12 @@
             ])->values())
 
             <div
-                x-data="{
-                    category: @js($selectedCategory ?? 'all'),
-                    keyword: '',
+                x-data="rdmClientTable({
+                    hasFilter: true,
+                    hasCategory: true,
+                    initialCategory: @js($selectedCategory ?? 'all'),
                     items: @js($mutationFilterIndex),
-                    matches(group, text) {
-                        const catOk = this.category === 'all' || this.category === group;
-                        const q = this.keyword.trim().toLowerCase();
-                        return catOk && (q === '' || text.includes(q));
-                    },
-                    get hasMatch() {
-                        const q = this.keyword.trim().toLowerCase();
-                        return this.items.some((item) => (this.category === 'all' || this.category === item.group) && (q === '' || item.text.includes(q)));
-                    }
-                }"
+                })"
                 class="space-y-4"
             >
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-base-100 p-3">
@@ -68,6 +60,8 @@
                     </div>
                 </div>
 
+                <x-ui.client-pagination selectId="alumni-per-page" position="top" />
+
                 <x-ui.table zebra>
                     <thead>
                         <tr>
@@ -82,9 +76,7 @@
                     </thead>
                     <tbody>
                         @forelse ($mutations as $row)
-                            @php($rowGroup = $row->category === 'graduated' ? 'graduated' : 'mutasi_keluar')
-                            @php($rowText = mb_strtolower(trim(($row->student?->nis ?? '').' '.($row->student?->name ?? '').' '.($row->last_classroom_name ?? '').' '.($row->destination_school ?? '').' '.($row->reason ?? '').' '.($row->letter_number ?? ''))))
-                            <tr x-show="matches(@js($rowGroup), @js($rowText))">
+                            <tr x-show="isRowVisible({{ $loop->index }})">
                                 <td class="font-mono text-xs whitespace-nowrap">{{ $row->student?->nis ?? '—' }}</td>
                                 <td class="font-medium">{{ $row->student?->name ?? '—' }}</td>
                                 <td class="whitespace-nowrap">
@@ -115,6 +107,8 @@
                         @endif
                     </tbody>
                 </x-ui.table>
+
+                <x-ui.client-pagination selectId="alumni-per-page" />
             </div>
         </x-ui.card>
 

@@ -8,7 +8,8 @@
             "Menambahkan fitur Export Format RDM berbasis unggahan template Excel (.xlsx) asli unduhan RDM Kemenag untuk nilai Sumatif maupun PAS/SAS per mata pelajaran dan kelas; nilai santri disuntikkan otomatis berdasarkan NISN/NIS tanpa mengubah ID Siswa maupun rumus asli template (#168, #169).",
             "Menambahkan tombol Batal Kirim langsung pada halaman Penilaian untuk guru pengampu yang sudah mengirim nilai pada periode aktif, sehingga revisi nilai dapat dilakukan mandiri tanpa perlu meminta pembukaan kunci ke Admin/Proktor (#160).",
             "Menghadirkan halaman khusus Peringkat Rapor (/rapor/peringkat) dengan pilihan cakupan Per Kelas maupun Paralel Satu Tingkat (untuk Admin dan Pimpinan), tampilan podium 3 besar, filter periode/arsip dan pencarian santri, serta tombol Cetak PDF dan Export Excel Peringkat (#171).",
-            "Menambahkan pilihan Ukuran Kertas Cetak (F4 atau A4) di Pengaturan Cetak Rapor yang otomatis menyesuaikan tata letak, margin, proporsi kop, pembagian halaman tabel, dan auto-fit halaman tunggal di seluruh dokumen cetak PDF (#168, #170)."
+            "Menambahkan pilihan Ukuran Kertas Cetak (F4 atau A4) di Pengaturan Cetak Rapor yang otomatis menyesuaikan tata letak, margin, proporsi kop, pembagian halaman tabel, dan auto-fit halaman tunggal di seluruh dokumen cetak PDF (#168, #170).",
+            "Menambahkan tampilan pilihan jumlah entri (default 20 entri, dapat diatur ke 50 dan 100 entri) beserta navigasi halaman pada setiap tabel data, sementara ekspor Excel dan cetak PDF tetap mengekspor seluruh data sesuai filter tanpa terpotong paginasi (#177)."
         ],
         "improvements": [
             "Menampilkan nama lengkap pengguna tanpa terpotong (truncate) pada header aplikasi dan menu dropdown profil (#162).",
